@@ -369,13 +369,14 @@ function nextOcc(t){
   if(r.type==='daily')return addDays(base,1);
   if(r.type==='weekly'){const dows=(r.dow&&r.dow.length)?r.dow:[parseD(t.due||today()).getDay()];
     for(let i=1;i<=7;i++){const c=addDays(base,i);if(dows.includes(parseD(c).getDay()))return c}}
+  if(r.type==='days'){const n=Math.max(1,+r.n||1);let c=t.due||today();do{c=addDays(c,n)}while(c<=today());return c}
   if(r.type==='monthly'){const dom=r.dom||parseD(t.due||today()).getDate();const b=parseD(base);
     for(let k=0;k<3;k++){const y=b.getFullYear(),m=b.getMonth()+k;const last=new Date(y,m+1,0).getDate();
       const c=ymd(new Date(y,m,Math.min(dom,last)));if(c>base)return c}}
   return null;
 }
 function recLabel(r){if(!r||r.type==='none')return'';if(r.type==='daily')return'Daily';
-  if(r.type==='weekly')return'Weekly '+(r.dow||[]).map(d=>DOW[d]).join('/');if(r.type==='monthly')return'Monthly ('+(r.dom||'')+')';return''}
+  if(r.type==='weekly')return'Weekly '+(r.dow||[]).map(d=>DOW[d]).join('/');if(r.type==='monthly')return'Monthly ('+(r.dom||'')+')';if(r.type==='days')return'Every '+r.n+' Days';return''}
 function completeTask(id){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
   S.history.push({title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at:Date.now(),onTime:!isOverdue(t)});
@@ -712,7 +713,7 @@ function exportICS(){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TaskManager//EN','CALSCALE:GREGORIAN'];
   S.tasks.filter(t=>t.status!=='done'&&dueOf(t)).forEach(t=>{const d=dueOf(t).replace(/-/g,'');const tm=(t.time||'09:00').replace(':','')+'00';
     L.push('BEGIN:VEVENT','UID:'+t.id+'@taskmgr','DTSTAMP:'+now,'DTSTART:'+d+'T'+tm,'DURATION:PT30M','SUMMARY:'+st('['+priOf(t)+'] '+t.title+(t.by?' ('+t.by+')':'')),'DESCRIPTION:'+st((t.ref?'Ref: '+t.ref+'\n':'')+(t.notes||'')));
-    const r=t.rec||{};if(!t.rodId){if(r.type==='daily')L.push('RRULE:FREQ=DAILY');if(r.type==='weekly')L.push('RRULE:FREQ=WEEKLY;BYDAY='+(r.dow||[]).map(x=>['SU','MO','TU','WE','TH','FR','SA'][x]).join(','));if(r.type==='monthly')L.push('RRULE:FREQ=MONTHLY;BYMONTHDAY='+(r.dom||1))}
+    const r=t.rec||{};if(!t.rodId){if(r.type==='daily')L.push('RRULE:FREQ=DAILY');if(r.type==='weekly')L.push('RRULE:FREQ=WEEKLY;BYDAY='+(r.dow||[]).map(x=>['SU','MO','TU','WE','TH','FR','SA'][x]).join(','));if(r.type==='monthly')L.push('RRULE:FREQ=MONTHLY;BYMONTHDAY='+(r.dom||1));if(r.type==='days')L.push('RRULE:FREQ=DAILY;INTERVAL='+(r.n||1))}
     const al=t.alerts||[];const trig={due:'PT0M','15m':'-PT15M','1h':'-PT1H','1d':'-P1D'};
     Object.keys(trig).filter(k=>al.includes(k)).forEach(k=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+st(t.title),'TRIGGER:'+trig[k],'END:VALARM'));
     if(!al.length)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+st(t.title),'TRIGGER:-PT15M','END:VALARM');
@@ -746,7 +747,7 @@ function openTask(id,preset){
   editId=id||null;preset=preset||{};
   const t=id?S.tasks.find(x=>x.id===id):Object.assign({title:'',by:'',pri:'',due:today(),time:'',rec:{type:'none',dow:[],dom:''},alerts:S.settings.defAlerts.slice(),notes:'',delegTo:'',followUp:'',fuTime:'',rodId:'',subs:[]},preset);
   const rec=t.rec||{type:'none'},OUT=t.kind==='out';
-  F={OUT,quick:!!preset.quick&&!id,by:t.by||'',pri:t.pri||'',priTouched:!!id,due:t.rodId?'':(t.due||''),rec:rec.type||'none',dow:(rec.dow||[]).slice(),dom:rec.dom||'',rod:t.rodId||'',alerts:(t.alerts||[]).slice(),to:t.delegTo||''};
+  F={OUT,quick:!!preset.quick&&!id,by:t.by||'',pri:t.pri||'',priTouched:!!id,due:t.rodId?'':(t.due||''),rec:rec.type==='days'?'d:'+rec.n:(rec.type||'none'),dow:(rec.dow||[]).slice(),dom:rec.dom||'',rod:t.rodId||'',alerts:(t.alerts||[]).slice(),to:t.delegTo||''};
   const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x.delegTo))];
   const title=OUT?'Assign Task':id?'Edit Task':F.quick?'Quick Add':'New Task';
   openModal(`<div class="qa-head"><span class="plus ${F.quick?'':'rodi'}">${F.quick?'＋':`<svg viewBox="0 0 24 24">${OUT?ICO.users:ICO.list}</svg>`}</span><div><h2 style="margin:0">${title}</h2></div></div>
@@ -760,6 +761,7 @@ function openTask(id,preset){
    <div><label>Priority</label><div class="chips" id="fPri"></div></div>
    <div><label>Repeat</label><div class="chips" id="fRec"></div></div>
   </div>
+  <div class="row" id="fRecOther" style="display:none;flex-wrap:nowrap;margin-top:4px;align-items:center"><b style="white-space:nowrap">Every</b><input type="number" min="2" max="365" id="fRecN" placeholder="e.g. 15" style="width:110px" onkeydown="if(event.key==='Enter'){event.preventDefault();fAddRec()}"><b>Days</b><button class="btn pri" onclick="fAddRec()">Add</button></div>
   <div id="fRecX"></div>
   <label>Linked To ROD?</label><div class="chips" id="fRod"></div>
   <div class="grid2" id="fDueRow">
@@ -785,7 +787,8 @@ function fDraw(){
   const cur=F.OUT?F.to:F.by;
   document.getElementById('fBy').innerHTML=names.map(n=>`<button class="${cur===n?'on':''}" data-n="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}</button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
   document.getElementById('fPri').innerHTML=['P1','P2','P3','P4'].map(p=>`<button class="${pri===p?'on '+p:''}" onclick="F.pri='${p}';F.priTouched=true;fDraw()">${p}</button>`).join('');
-  document.getElementById('fRec').innerHTML=[['none','Once'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([v,l])=>`<button class="${F.rec===v?'on':''}" onclick="F.rec='${v}';fDraw()">${l}</button>`).join('');
+  const cust=(S.settings.recDays||[]).slice();if(F.rec.startsWith('d:')&&!cust.includes(+F.rec.slice(2)))cust.push(+F.rec.slice(2));
+  document.getElementById('fRec').innerHTML=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].concat(cust.map(n=>['d:'+n,'Every '+n+' Days'])).map(([v,l])=>`<button class="${F.rec===v?'on':''}" onclick="F.rec=F.rec==='${v}'?'none':'${v}';fDraw()">${l}</button>`).join('')+`<button class="other" onclick="fShowRec()">＋ Other</button>`;
   document.getElementById('fRecX').innerHTML=F.rec==='weekly'?`<label>Repeat On</label><div class="chips">${DOW.map((d,i)=>`<button class="${F.dow.includes(i)?'on':''}" onclick="fTog(F.dow,${i})">${d}</button>`).join('')}</div>`
     :F.rec==='monthly'?`<label>Day Of Month</label><input type="number" min="1" max="31" id="f_dom" value="${F.dom||''}" style="width:110px" onchange="F.dom=this.value">`:'';
   const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
@@ -795,6 +798,10 @@ function fDraw(){
   dfSet('f_due',F.due||'',true);
   document.getElementById('fAl').innerHTML=ALERTS.map(([v,l])=>`<button class="${F.alerts.includes(v)?'on':''}" onclick="fTog(F.alerts,'${v}')">${F.alerts.includes(v)?'✓ ':''}${esc(l.replace(/\b\w/g,c=>c.toUpperCase()))}</button>`).join('');
 }
+function fShowRec(){document.getElementById('fRecOther').style.display='flex';document.getElementById('fRecN').focus()}
+function fAddRec(){const n=Math.round(+val('fRecN'));if(!(n>=2&&n<=365)){toast('Enter Days (2–365)');return}
+  S.settings.recDays=S.settings.recDays||[];if(!S.settings.recDays.includes(n)){S.settings.recDays.push(n);S.settings.recDays.sort((a,b)=>a-b);save()}
+  F.rec='d:'+n;document.getElementById('fRecN').value='';document.getElementById('fRecOther').style.display='none';fDraw()}
 function fTog(arr,v){const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);fDraw()}
 function fBy(n){if(F.OUT)F.to=F.to===n?'':n;else{F.by=F.by===n?'':n;if(!F.priTouched)F.pri=''}fDraw()}
 function fShowOther(){document.getElementById('fOtherRow').style.display='flex';document.getElementById('fOther').focus()}
@@ -824,13 +831,13 @@ function saveTask(){
   if(F.OUT&&!F.to){toast('Select Assigned To');return}
   const by=F.OUT?'Self':((p&&p.by)||F.by);
   const pri=(p&&/(^|\s)!p?[1-4](\s|$)/i.test(raw))?p.pri:(F.pri||(F.OUT?'P2':by?taskerPri(by):'P3'));
-  const recType=(p&&p.rec!=='none')?p.rec:F.rec;
+  const recSel=(p&&p.rec!=='none')?p.rec:F.rec,recType=recSel.startsWith('d:')?'days':recSel,recN=recSel.startsWith('d:')?+recSel.slice(2):undefined;
   let due=(p&&p.due)||F.due,time=(p&&p.time)||val('f_time');
   if(!F.rod&&!due&&(time||recType!=='none'))due=today();
   const dom=Number(val('f_dom')||F.dom)||(due?parseD(due).getDate():1);
   const old=editId?S.tasks.find(x=>x.id===editId):null;
   const data={title,by,pri,due:F.rod?'':due,time,rodId:F.rod,rodOffset:F.rod?((old&&old.rodId===F.rod&&old.rodOffset)||0):0,
-    rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom},
+    rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom,n:recN},
     alerts:F.alerts.slice(),delegTo:F.OUT?F.to:val('f_dl').trim(),followUp:val('f_fu'),fuTime:val('f_fut'),notes:val('f_notes'),subs:readSubs(),kind:F.OUT?'out':''};
   if(p&&p.ref)data.ref=p.ref;
   if(old){Object.assign(old,data);clearFired(old.id)}
