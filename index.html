@@ -794,7 +794,7 @@ function fDraw(){
   const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
   document.getElementById('fRod').innerHTML=`<button class="${!F.rod?'on':''}" onclick="F.rod='';fDraw()">No</button>`+rods.map(r=>`<button class="${F.rod===r.id?'on':''}" onclick="F.rod='${r.id}';fDraw()">${esc(r.name)} · ${fmtD(r.date)}</button>`).join('');
   document.getElementById('fDueRow').style.display=F.rod?'none':'';
-  document.getElementById('fDue').innerHTML=[['','No Date'],[t,'Today'],[addDays(t,1),'Tomorrow'],[addDays(t,2),'+2 Days'],[addDays(t,7),'+1 Week']].map(([v,l])=>`<button class="${F.due===v?'on':''}" onclick="F.due='${v}';fDraw()">${l}</button>`).join('');
+  document.getElementById('fDue').innerHTML=[[t,'Today'],[addDays(t,1),'Tomorrow']].map(([v,l])=>`<button class="${F.due===v?'on':''}" onclick="F.due=F.due==='${v}'?'':'${v}';fDraw()">${l}</button>`).join('');
   dfSet('f_due',F.due||'',true);
   document.getElementById('fAl').innerHTML=ALERTS.map(([v,l])=>`<button class="${F.alerts.includes(v)?'on':''}" onclick="fTog(F.alerts,'${v}')">${F.alerts.includes(v)?'✓ ':''}${esc(l.replace(/\b\w/g,c=>c.toUpperCase()))}</button>`).join('');
 }
