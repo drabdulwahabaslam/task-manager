@@ -407,7 +407,7 @@ function taskHTML(t){
        ${t.ref?`<span>Ref: ${esc(t.ref)}</span>`:''}
        ${recLabel(t.rec)?`<span>↻ ${recLabel(t.rec)}</span>`:''}
        ${r?`<span class="tag rod">${esc(/^ROD/i.test(r.name)?r.name:'ROD '+r.name)} · ${Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset}</span>`:''}
-       ${t.delegTo?`<span class="tag dl">${t.kind==='out'?'Assigned To: ':'→ '}${esc(t.delegTo)}${t.followUp?' (F/U '+fmtD(t.followUp)+')':''}</span>`:''}
+       ${t.delegTo?`<span class="tag dl">${t.kind==='out'?'Assigned To: ':'→ '}${esc(t.delegTo)}${t.followUp?' (F/U '+fmtD(t.followUp)+(t.fuTime?' '+fmtT(t.fuTime):'')+')':''}</span>`:''}
        ${t.cat?`<span>${esc(t.cat)}</span>`:''}
      </div>
      ${(t.subs||[]).length&&t.status!=='done'?`<div class="subs" onclick="event.stopPropagation()">${t.subs.map(x=>`<label class="${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="togSub('${t.id}','${x.id}')"> ${esc(x.text)}</label>`).join('')}</div>`:''}
@@ -739,103 +739,68 @@ function addCL(){const v=val('clnew').trim();if(!v)return;S.checklist.items.push
 function delCL(id){if(!confirm('Remove this checklist item permanently?'))return;S.checklist.items=S.checklist.items.filter(i=>i.id!==id);save();renderAside()}
 
 /* ---------- task modal ---------- */
+/* ---------- task form (one pattern for Quick Add, New, Edit, Assign) ---------- */
+let F=null;
+function openQuick(){openTask(null,{quick:1})}
 function openTask(id,preset){
-  editId=id||null;
-  const t=id?S.tasks.find(x=>x.id===id):Object.assign({title:'',by:'',ref:'',cat:'Admin',pri:'',due:today(),time:'',rec:{type:'none',dow:[],dom:''},alerts:S.settings.defAlerts.slice(),notes:'',delegTo:'',followUp:'',rodId:'',rodOffset:0},preset||{});
-  const rec=t.rec||{type:'none'};
-  const OUT=t.kind==='out',people=[...new Set(S.tasks.filter(x=>x.kind==='out'&&x.delegTo).map(x=>x.delegTo))];
-  openModal(`<div class="qa-head"><span class="plus rodi"><svg viewBox="0 0 24 24">${OUT?ICO.users:ICO.list}</svg></span><div><h2 style="margin:0">${OUT?'Assign Task':(id?'Edit Task':'New Task')}</h2></div></div>
-  <input type="hidden" id="f_kind" value="${OUT?'out':''}">
-  <label>Task<span class="req">*</span></label><input id="f_title" value="${esc(t.title)}" placeholder="${OUT?'e.g. Prepare ambulance state':'e.g. Submit monthly med state'}">
-  <div class="grid3">
-   ${OUT?`<div><label>Assigned To<span class="req">*</span></label><input id="f_dl" list="dl_pp" value="${esc(t.delegTo||'')}" placeholder="e.g. Hav Clk / NC(E) Akram"><datalist id="dl_pp">${people.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><input type="hidden" id="f_by" value="Self"></div>`
-   :`<div><label>Tasked By</label><input id="f_by" list="dl_by" value="${esc(t.by)}" onchange="if(!document.getElementById('f_pri').dataset.touched)document.getElementById('f_pri').value=taskerPri(this.value)"><datalist id="dl_by">${S.taskers.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div>`}
-   <div><label>Priority</label><select id="f_pri" onchange="this.dataset.touched=1">${['P1','P2','P3','P4'].map(p=>`<option ${(t.pri||(OUT?'P2':taskerPri(t.by)))===p?'selected':''}>${p}</option>`).join('')}</select></div>
-   <div><label>Category</label><select id="f_cat">${CATS.map(c=>`<option ${t.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  editId=id||null;preset=preset||{};
+  const t=id?S.tasks.find(x=>x.id===id):Object.assign({title:'',by:'',pri:'',due:today(),time:'',rec:{type:'none',dow:[],dom:''},alerts:S.settings.defAlerts.slice(),notes:'',delegTo:'',followUp:'',fuTime:'',rodId:'',subs:[]},preset);
+  const rec=t.rec||{type:'none'},OUT=t.kind==='out';
+  F={OUT,quick:!!preset.quick&&!id,by:t.by||'',pri:t.pri||'',priTouched:!!id,due:t.rodId?'':(t.due||''),rec:rec.type||'none',dow:(rec.dow||[]).slice(),dom:rec.dom||'',rod:t.rodId||'',alerts:(t.alerts||[]).slice(),to:t.delegTo||''};
+  const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x.delegTo))];
+  const title=OUT?'Assign Task':id?'Edit Task':F.quick?'Quick Add':'New Task';
+  openModal(`<div class="qa-head"><span class="plus ${F.quick?'':'rodi'}">${F.quick?'＋':`<svg viewBox="0 0 24 24">${OUT?ICO.users:ICO.list}</svg>`}</span><div><h2 style="margin:0">${title}</h2></div></div>
+  <label>Task<span class="req">*</span></label>
+  <input id="f_title" class="qa-big" value="${esc(t.title)}" placeholder="${OUT?'e.g. Prepare ambulance state':'e.g. Submit monthly med state'}" onkeydown="if(event.key==='Enter'&&!event.ctrlKey){event.preventDefault();saveTask()}">
+  <label>Sub-Tasks</label>${subsEditor(t.subs||[])}
+  <label>${OUT?'Assigned To<span class="req">*</span>':'Tasked By'}</label>
+  <div class="chips" id="fBy"></div>
+  <div class="row" id="fOtherRow" style="display:none;flex-wrap:nowrap;margin-top:4px"><input id="fOther" placeholder="${OUT?'e.g. Hav Clk / NC(E) Akram':'e.g. Comdt CMH'}" onkeydown="if(event.key==='Enter'){event.preventDefault();fAddOther()}"><button class="btn pri" onclick="fAddOther()">Add</button></div>
+  <div class="grid2">
+   <div><label>Priority</label><div class="chips" id="fPri"></div></div>
+   <div><label>Repeat</label><div class="chips" id="fRec"></div></div>
   </div>
-  <div class="grid3">
-   <div><label>Ref Letter No</label><input id="f_ref" value="${esc(t.ref||'')}" placeholder="e.g. 1234/Med/A/1"></div>
-   <div><label>Due / Suspense Date</label>${dateField('f_due',t.rodId?'':(t.due||''),'',!!t.rodId)}</div>
+  <div id="fRecX"></div>
+  <label>Linked To ROD?</label><div class="chips" id="fRod"></div>
+  <div class="grid2" id="fDueRow">
+   <div><label>Due Date</label><div class="chips" id="fDue"></div><div style="margin-top:4px">${dateField('f_due','','F.due=this.value;fDraw()')}</div></div>
    <div><label>Time</label><input type="time" id="f_time" value="${t.time||''}"></div>
   </div>
-  <div class="grid3">
-   <div><label>Linked ROD</label><select id="f_rod" onchange="dfDisable('f_due',!!this.value)"><option value="">— none —</option>${S.rods.filter(r=>r.date>=addDays(today(),-7)||r.id===t.rodId).map(r=>`<option value="${r.id}" ${t.rodId===r.id?'selected':''}>${esc(r.name)} (${fmtD(r.date)})</option>`).join('')}</select></div>
-   <div><label>ROD Offset (D±Days)</label><input type="number" id="f_off" value="${t.rodOffset||0}"></div>
-   <div><label>Repeat</label><select id="f_rec" onchange="recUI()">${[['none','No repeat'],['daily','Daily (states)'],['weekly','Weekly (returns)'],['monthly','Monthly (reports)']].map(([v,l])=>`<option value="${v}" ${rec.type===v?'selected':''}>${l}</option>`).join('')}</select></div>
-  </div>
-  <div id="recw" class="days" style="margin-top:6px">${DOW.map((d,i)=>`<label><input type="checkbox" class="f_dow" value="${i}" ${(rec.dow||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
-  <div id="recm"><label>Day of month</label><input type="number" min="1" max="31" id="f_dom" value="${rec.dom||''}" style="width:100px"></div>
-  <label>Alerts</label><div class="days">${ALERTS.map(([v,l])=>`<label><input type="checkbox" class="f_al" value="${v}" ${(t.alerts||[]).includes(v)?'checked':''}> ${l}</label>`).join('')}</div>
+  <label>Alerts</label><div class="chips" id="fAl"></div>
+  ${OUT?'':`<label>Delegate To</label><input id="f_dl" list="dl_pp" value="${esc(t.delegTo||'')}" placeholder="e.g. Hav Clk / NC(E) Akram"><datalist id="dl_pp">${people.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
   <div class="grid2">
-   ${OUT?'':`<div><label>Delegated To <span class="muted">(Optional)</span></label><input id="f_dl" value="${esc(t.delegTo||'')}" placeholder="e.g. Hav Clk / NC(E) Akram"></div>`}
    <div><label>Follow-Up Date</label>${dateField('f_fu',t.followUp||'')}</div>
+   <div><label>Follow-Up Time</label><input type="time" id="f_fut" value="${t.fuTime||''}"></div>
   </div>
-  <label>Sub-Tasks</label>${subsEditor(t.subs||[])}
   <label>Notes</label><textarea id="f_notes">${esc(t.notes||'')}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between">
    <div>${id?`<button class="btn red" onclick="delTask('${id}')">Delete</button>`:''}</div>
-   <div><button class="btn" onclick="closeModal()">Cancel</button> <button class="btn pri" onclick="saveTask()">Save (Ctrl+Enter)</button></div>
+   <div><button class="btn" onclick="closeModal()">Cancel</button> <button class="btn pri" onclick="saveTask()">${OUT?'Assign':'Save Task'}</button></div>
   </div>`);
-  recUI();setTimeout(()=>document.getElementById('f_title').focus(),50);
+  fDraw();setTimeout(()=>document.getElementById('f_title').focus(),50);
 }
-function recUI(){const v=val('f_rec');document.getElementById('recw').style.display=v==='weekly'?'block':'none';document.getElementById('recm').style.display=v==='monthly'?'block':'none'}
-function saveTask(){
-  const title=val('f_title').trim();if(!title){toast('Task title required');return}
-  const kind=val('f_kind');if(kind==='out'&&!val('f_dl').trim()){toast('Enter Assigned To');document.getElementById('f_dl').focus();return}
-  const rodId=val('f_rod');const recType=val('f_rec');
-  const dow=[...document.querySelectorAll('.f_dow:checked')].map(x=>+x.value);
-  let due=val('f_due');if(!rodId&&recType!=='none'&&!due)due=today();
-  const data={title,by:val('f_by').trim(),pri:val('f_pri'),cat:val('f_cat'),ref:val('f_ref').trim(),due:rodId?'':due,time:val('f_time'),
-    rodId,rodOffset:Number(val('f_off'))||0,rec:{type:recType,dow,dom:Number(val('f_dom'))||(due?parseD(due).getDate():1)},
-    alerts:[...document.querySelectorAll('.f_al:checked')].map(x=>x.value),delegTo:val('f_dl').trim(),followUp:val('f_fu'),notes:val('f_notes'),subs:readSubs(),kind};
-  if(recType==='weekly'&&!dow.length)data.rec.dow=[parseD(due||today()).getDay()];
-  if(kind!=='out'&&data.by&&!S.taskers.some(x=>x.name.toLowerCase()===data.by.toLowerCase()))S.taskers.push({name:data.by,pri:data.pri});
-  if(editId){const t=S.tasks.find(x=>x.id===editId);Object.assign(t,data);clearFired(t.id)}
-  else S.tasks.push(Object.assign({id:uid(),status:'open',created:Date.now()},data));
-  save();closeModal();render();toast('Saved');
+function fDraw(){
+  if(!F)return;const pri=F.pri||(F.OUT?'P2':F.by?taskerPri(F.by):'P3'),t=today();
+  const names=F.OUT?[...new Set(S.tasks.filter(x=>x.kind==='out'&&x.delegTo).map(x=>x.delegTo).concat(F.to?[F.to]:[]))]:S.taskers.map(x=>x.name).concat(F.by&&!S.taskers.some(x=>x.name===F.by)?[F.by]:[]);
+  const cur=F.OUT?F.to:F.by;
+  document.getElementById('fBy').innerHTML=names.map(n=>`<button class="${cur===n?'on':''}" data-n="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}</button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
+  document.getElementById('fPri').innerHTML=['P1','P2','P3','P4'].map(p=>`<button class="${pri===p?'on '+p:''}" onclick="F.pri='${p}';F.priTouched=true;fDraw()">${p}</button>`).join('');
+  document.getElementById('fRec').innerHTML=[['none','Once'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([v,l])=>`<button class="${F.rec===v?'on':''}" onclick="F.rec='${v}';fDraw()">${l}</button>`).join('');
+  document.getElementById('fRecX').innerHTML=F.rec==='weekly'?`<label>Repeat On</label><div class="chips">${DOW.map((d,i)=>`<button class="${F.dow.includes(i)?'on':''}" onclick="fTog(F.dow,${i})">${d}</button>`).join('')}</div>`
+    :F.rec==='monthly'?`<label>Day Of Month</label><input type="number" min="1" max="31" id="f_dom" value="${F.dom||''}" style="width:110px" onchange="F.dom=this.value">`:'';
+  const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
+  document.getElementById('fRod').innerHTML=`<button class="${!F.rod?'on':''}" onclick="F.rod='';fDraw()">No</button>`+rods.map(r=>`<button class="${F.rod===r.id?'on':''}" onclick="F.rod='${r.id}';fDraw()">${esc(r.name)} · ${fmtD(r.date)}</button>`).join('');
+  document.getElementById('fDueRow').style.display=F.rod?'none':'';
+  document.getElementById('fDue').innerHTML=[['','No Date'],[t,'Today'],[addDays(t,1),'Tomorrow'],[addDays(t,2),'+2 Days'],[addDays(t,7),'+1 Week']].map(([v,l])=>`<button class="${F.due===v?'on':''}" onclick="F.due='${v}';fDraw()">${l}</button>`).join('');
+  dfSet('f_due',F.due||'',true);
+  document.getElementById('fAl').innerHTML=ALERTS.map(([v,l])=>`<button class="${F.alerts.includes(v)?'on':''}" onclick="fTog(F.alerts,'${v}')">${F.alerts.includes(v)?'✓ ':''}${esc(l.replace(/\b\w/g,c=>c.toUpperCase()))}</button>`).join('');
 }
-
-/* ---------- quick add ---------- */
-let QA=null;
-function openQuick(){
-  QA={by:'',pri:'',priTouched:false,due:today(),time:'',subs:[],rec:'none'};
-  openModal(`<div class="qa-head"><span class="plus">＋</span><div><h2 style="margin:0">Quick Add</h2><div class="muted">Enter = Save · Ctrl+Enter = Save &amp; Open Full Form · Esc = Close</div></div></div>
-  <label>Task<span class="req">*</span></label>
-  <input id="qa" class="qa-big" placeholder="e.g. Submit monthly med state" onkeydown="if(event.key==='Enter'){event.preventDefault();quickSave(event.ctrlKey)}" oninput="qaPrev()">
-  <label>Sub-Tasks <span class="muted">(Optional – Press Enter After Each)</span></label>
-  <div id="qaSubs"></div>
-  <div class="row" style="flex-wrap:nowrap"><input id="qaSubIn" placeholder="+ add sub-task, e.g. Collect figures from MI Room" onkeydown="if(event.key==='Enter'){event.preventDefault();qaAddSub()}"><button class="btn" onclick="qaAddSub()">Add</button></div>
-  <label>Tasked By</label>
-  <div class="chips" id="qaBy"></div>
-  <div class="row" id="qaOtherRow" style="display:none;flex-wrap:nowrap;margin-top:4px"><input id="qaOther" placeholder="Name of other authority (e.g. Comdt CMH)" onkeydown="if(event.key==='Enter'){event.preventDefault();qaAddOther()}"><button class="btn pri" onclick="qaAddOther()">Add</button></div>
-  <div class="grid2">
-   <div><label>Priority</label><div class="chips" id="qaPri"></div></div>
-   <div><label>Repeat</label><div class="chips" id="qaRec"></div></div>
-  </div>
-  <div class="grid2">
-   <div><label>Due</label><div class="chips" id="qaDue"></div><div style="margin-top:4px">${dateField('qaDate','','QA.due=this.value;qaDraw()')}</div></div>
-   <div><label>Time</label><input type="time" id="qaTime" onchange="QA.time=this.value;qaPrev()"></div>
-  </div>
-  <div class="muted" id="qap" style="margin-top:10px"></div>
-  <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn" onclick="quickSave(true)">Save &amp; More Details</button><button class="btn pri" onclick="quickSave(false)">Save Task</button></div>`);
-  qaDraw();setTimeout(()=>document.getElementById('qa').focus(),50);
-}
-function qaDraw(){
-  if(!QA)return;const pri=QA.pri||(QA.by?taskerPri(QA.by):'P3');
-  document.getElementById('qaBy').innerHTML=S.taskers.map(x=>`<button class="${QA.by===x.name?'on':''}" onclick="qaBy(this.dataset.n)" data-n="${esc(x.name)}">${esc(x.name)}</button>`).join('')+`<button class="other" onclick="qaShowOther()">＋ Other</button>`;
-  document.getElementById('qaPri').innerHTML=['P1','P2','P3','P4'].map(p=>`<button class="${pri===p?'on '+p:''}" onclick="QA.pri='${p}';QA.priTouched=true;qaDraw()">${p}</button>`).join('');
-  document.getElementById('qaRec').innerHTML=[['none','Once'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([v,l])=>`<button class="${QA.rec===v?'on':''}" onclick="QA.rec='${v}';qaDraw()">${l}</button>`).join('');
-  const t=today();document.getElementById('qaDue').innerHTML=[['','No Date'],[t,'Today'],[addDays(t,1),'Tomorrow'],[addDays(t,2),'+2 Days'],[addDays(t,7),'+1 Week']].map(([v,l])=>`<button class="${QA.due===v?'on':''}" onclick="QA.due='${v}';qaDraw()">${l}</button>`).join('');
-  dfSet('qaDate',QA.due||'',true);
-  document.getElementById('qaSubs').innerHTML=QA.subs.map((x,i)=>`<div class="cl-item"><span>☐</span><span style="flex:1">${esc(x)}</span><button class="btn sm" style="border:0" onclick="QA.subs.splice(${i},1);qaDraw()">✕</button></div>`).join('');
-  qaPrev();
-}
-function qaBy(n){QA.by=QA.by===n?'':n;if(!QA.priTouched)QA.pri='';qaDraw()}
-function qaShowOther(){const r=document.getElementById('qaOtherRow');r.style.display='flex';document.getElementById('qaOther').focus()}
-function qaAddOther(){const n=val('qaOther').trim();if(!n)return;let t=S.taskers.find(x=>x.name.toLowerCase()===n.toLowerCase());
-  if(!t){t={name:n,pri:'P2'};S.taskers.push(t);save();toast('"'+n+'" added to Tasked-by list (default P2 – change in Settings)')}
-  QA.by=t.name;document.getElementById('qaOther').value='';document.getElementById('qaOtherRow').style.display='none';qaDraw()}
-function qaAddSub(){const v=val('qaSubIn').trim();if(!v)return;QA.subs.push(v);document.getElementById('qaSubIn').value='';qaDraw();document.getElementById('qaSubIn').focus()}
+function fTog(arr,v){const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);fDraw()}
+function fBy(n){if(F.OUT)F.to=F.to===n?'':n;else{F.by=F.by===n?'':n;if(!F.priTouched)F.pri=''}fDraw()}
+function fShowOther(){document.getElementById('fOtherRow').style.display='flex';document.getElementById('fOther').focus()}
+function fAddOther(){const n=val('fOther').trim();if(!n)return;
+  if(F.OUT)F.to=n;else{let t=S.taskers.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!t){t={name:n,pri:'P2'};S.taskers.push(t);save();toast('"'+n+'" Added To Tasked By List')}F.by=t.name;if(!F.priTouched)F.pri=''}
+  document.getElementById('fOther').value='';document.getElementById('fOtherRow').style.display='none';fDraw()}
 function parseQuick(s){
   const out={title:'',by:'',pri:'',due:'',time:'',ref:'',rec:'none'};const words=[];const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
   s.split(/\s+/).filter(Boolean).forEach(w=>{const lw=w.toLowerCase();let m;
@@ -852,22 +817,25 @@ function parseQuick(s){
   out.title=words.join(' ');if(!out.pri)out.pri=out.by?taskerPri(out.by):'P3';if(!out.due&&out.time)out.due=today();if(!out.due&&out.rec!=='none')out.due=today();
   return out;
 }
-function qaMerged(){
-  const p=parseQuick(val('qa'));
-  const by=p.by||QA.by,due=p.due||QA.due,time=p.time||QA.time,rec=p.rec!=='none'?p.rec:QA.rec;
-  const pri=/(^|\s)!p?[1-4](\s|$)/i.test(val('qa'))?p.pri:(QA.pri||(by?taskerPri(by):'P3'));
-  return {title:p.title,by,pri,due:(!due&&(time||rec!=='none'))?today():due,time,ref:p.ref,rec};
-}
-function qaPrev(){const el=document.getElementById('qap');if(!el||!QA)return;const p=qaMerged();
-  el.innerHTML=p.title?`Preview → <b>${esc(p.title)}</b> · <span class="tag ${p.pri}">${p.pri}</span>${p.by?' · '+esc(p.by):''}${p.due?' · '+fmtD(p.due):''}${p.time?' '+fmtT(p.time):''}${p.ref?' · Ref '+esc(p.ref):''}${p.rec!=='none'?' · ↻ '+p.rec:''}${QA.subs.length?' · '+QA.subs.length+' sub-task(s)':''}`:''}
-function quickSave(full){
-  const pending=val('qaSubIn').trim();if(pending){QA.subs.push(pending)}
-  const p=qaMerged();if(!p.title){toast('Type the task first');document.getElementById('qa').focus();return}
-  const t={id:uid(),title:p.title,by:p.by,pri:p.pri,ref:p.ref,cat:p.ref?'Report':'Admin',due:p.due,time:p.time,
-    rec:{type:p.rec,dow:p.due?[parseD(p.due).getDay()]:[],dom:p.due?parseD(p.due).getDate():1},alerts:S.settings.defAlerts.slice(),
-    subs:QA.subs.map(x=>({id:uid(),text:x,done:false})),status:'open',created:Date.now()};
-  if(p.by&&!S.taskers.some(x=>x.name===p.by))S.taskers.push({name:p.by,pri:p.pri});
-  S.tasks.push(t);save();QA=null;closeModal();render();toast('Added: '+p.title);if(full)openTask(t.id);
+function saveTask(){
+  if(!F)return;let raw=val('f_title').trim();if(!raw){toast('Type The Task First');document.getElementById('f_title').focus();return}
+  let title=raw,p=null;
+  if(!editId){p=parseQuick(raw);if(p.title)title=p.title;else p=null}
+  if(F.OUT&&!F.to){toast('Select Assigned To');return}
+  const by=F.OUT?'Self':((p&&p.by)||F.by);
+  const pri=(p&&/(^|\s)!p?[1-4](\s|$)/i.test(raw))?p.pri:(F.pri||(F.OUT?'P2':by?taskerPri(by):'P3'));
+  const recType=(p&&p.rec!=='none')?p.rec:F.rec;
+  let due=(p&&p.due)||F.due,time=(p&&p.time)||val('f_time');
+  if(!F.rod&&!due&&(time||recType!=='none'))due=today();
+  const dom=Number(val('f_dom')||F.dom)||(due?parseD(due).getDate():1);
+  const old=editId?S.tasks.find(x=>x.id===editId):null;
+  const data={title,by,pri,due:F.rod?'':due,time,rodId:F.rod,rodOffset:F.rod?((old&&old.rodId===F.rod&&old.rodOffset)||0):0,
+    rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom},
+    alerts:F.alerts.slice(),delegTo:F.OUT?F.to:val('f_dl').trim(),followUp:val('f_fu'),fuTime:val('f_fut'),notes:val('f_notes'),subs:readSubs(),kind:F.OUT?'out':''};
+  if(p&&p.ref)data.ref=p.ref;
+  if(old){Object.assign(old,data);clearFired(old.id)}
+  else S.tasks.push(Object.assign({id:uid(),status:'open',created:Date.now(),cat:'Admin',ref:''},data));
+  F=null;save();closeModal();render();toast(old?'Saved':'Added: '+title);
 }
 
 /* ---------- sub-tasks ---------- */
@@ -941,7 +909,7 @@ function checkAlerts(){
     if(x.time){chk('due',0);chk('15m',15*6e4);chk('1h',36e5)}
     if(al.includes('1d')&&addDays(d,-1)===t&&hr>=8)fire(x.id+'|1d|'+d,()=>notify('Tomorrow: '+x.title,'['+priOf(x)+'] due '+fmtD(d)+(x.time?' '+fmtT(x.time):''),x.id));
     if(!x.time&&al.includes('due')&&d===t&&hr>=8)fire(x.id+'|due|'+d,()=>notify('['+priOf(x)+'] Due today',x.title,x.id));
-    if(x.delegTo&&x.followUp&&x.followUp<=t&&hr>=9)fire(x.id+'|fu|'+x.followUp+'|'+t,()=>notify('Follow up with '+x.delegTo,x.title,x.id+'fu'));
+    if(x.delegTo&&x.followUp&&(x.followUp<t||(x.followUp===t&&(x.fuTime?now>=new Date(t+'T'+x.fuTime):hr>=9))))fire(x.id+'|fu|'+x.followUp+'|'+t,()=>notify('Follow up with '+x.delegTo,x.title,x.id+'fu'));
   });
   S.rods.forEach(r=>{if(addDays(r.date,-1)===t&&hr>=18)fire('rod|'+r.id+'|'+r.date,()=>notify('ROD tomorrow: '+r.name,S.tasks.filter(x=>x.rodId===r.id&&x.status!=='done').length+' linked task(s) pending','rod'+r.id))});
   // hourly digest
