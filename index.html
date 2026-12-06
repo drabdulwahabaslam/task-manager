@@ -83,6 +83,8 @@ h3{font-size:14px;margin:14px 0 6px;color:var(--olive)}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 th{background:var(--khaki)}
+.mbwhen{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}.mbwhen .dfield input[type=text]{flex:1;min-width:0}
+.sidehead b.mbnow{background:#b3261e;color:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
 .cl-item input{width:auto}
 .cl-item.d span{text-decoration:line-through;color:var(--mut)}
@@ -380,6 +382,8 @@ function recLabel(r){if(!r||r.type==='none')return'';if(r.type==='daily')return'
 function completeTask(id){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
   S.history.push({title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at:Date.now(),onTime:!isOverdue(t)});
+  if(t.kind==='mb'){const left=(t.subs||[]).filter(x=>!x.done);t.subs=(t.subs||[]).filter(x=>x.done);t.status='done';t.doneAt=Date.now();
+    const n=getMB();n.subs=left;toast('✔ Morning Brief done'+(left.length?' · '+left.length+' Point(s) Carried Forward':''));save();render();return}
   if(t.rec&&t.rec.type!=='none'&&!t.rodId){
     const n=nextOcc(t);t.due=n;t.status='open';clearFired(t.id);(t.subs||[]).forEach(x=>x.done=false);
     toast('✔ Done. Next due '+fmtD(n));
@@ -420,7 +424,7 @@ const listHTML=(arr,empty)=>arr.length?arr.map(taskHTML).join(''):empty===false?
 
 /* ---------- views ---------- */
 function vToday(){
-  const t=today(),openAll=S.tasks.filter(x=>x.status!=='done'),open=openAll.filter(x=>x.kind!=='out');
+  const t=today(),openAll=S.tasks.filter(x=>x.status!=='done'&&vis(x)),open=openAll.filter(x=>x.kind!=='out');
   const outDue=sortTasks(openAll.filter(x=>x.kind==='out'&&(isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t))));
   const od=sortTasks(open.filter(isOverdue));
   const due=sortTasks(open.filter(x=>!isOverdue(x)&&dueOf(x)===t));
@@ -474,11 +478,11 @@ function rodCard(r,t,later){
    </div></div>`;
 }
 function vTasks(mode){
-  const OUT=mode==='out',FN=OUT?'mineFilter':'taskFilter',f=OUT?mineFilter:taskFilter;let arr=S.tasks.filter(x=>OUT?x.kind==='out':x.kind!=='out');
+  const OUT=mode==='out',FN=OUT?'mineFilter':'taskFilter',f=OUT?mineFilter:taskFilter;let arr=S.tasks.filter(x=>vis(x)&&(OUT?x.kind==='out':x.kind!=='out'));
   if(f.status==='open')arr=arr.filter(x=>x.status!=='done');if(f.status==='done')arr=arr.filter(x=>x.status==='done');
   if(f.by)arr=arr.filter(x=>(OUT?x.delegTo:x.by)===f.by);if(f.pri)arr=arr.filter(x=>priOf(x)===f.pri);if(f.cat)arr=arr.filter(x=>x.cat===f.cat);
   if(f.q){const q=f.q.toLowerCase();arr=arr.filter(x=>(x.title+' '+(x.ref||'')+' '+(x.notes||'')+' '+(x.delegTo||'')+' '+(x.subs||[]).map(y=>y.text).join(' ')).toLowerCase().includes(q))}
-  const all=S.tasks.filter(x=>OUT?x.kind==='out':x.kind!=='out'),people=[...new Set(all.map(x=>x.delegTo).filter(Boolean))].sort(),cnt={open:all.filter(x=>x.status!=='done').length,done:all.filter(x=>x.status==='done').length,all:all.length};
+  const all=S.tasks.filter(x=>vis(x)&&(OUT?x.kind==='out':x.kind!=='out')),people=[...new Set(all.map(x=>x.delegTo).filter(Boolean))].sort(),cnt={open:all.filter(x=>x.status!=='done').length,done:all.filter(x=>x.status==='done').length,all:all.length};
   return `<div class="pagehead"><i><svg viewBox="0 0 24 24">${OUT?ICO.users:ICO.list}</svg></i><span>${OUT?'Assigned By Me':'All Tasks'}</span><button class="btn gold" onclick="openTask(null,${OUT?"{kind:'out'}":'null'})"><b>＋</b> ${OUT?'Assign Task':'New Task'}</button></div>
   <div class="fbar">
    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="${OUT?'Search Task, Person, Ref No…':'Search Tasks, Ref No, Notes…'}" value="${esc(f.q)}" oninput="${FN}.q=this.value;rerenderMain(this)" id="fq${OUT?2:1}"></div>
@@ -722,6 +726,22 @@ function exportICS(){
 }
 
 /* ---------- side column: daily checklist ---------- */
+/* ---------- Morning Brief (points collected for next MB; shown as sub-tasks of an MB task on its date) ---------- */
+const vis=x=>!(x.kind==='mb'&&!x.due);
+function getMB(){let m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');
+  if(!m){m={id:uid(),title:'Morning Brief',kind:'mb',by:'Self',pri:'P1',cat:'Admin',ref:'',due:'',time:S.settings.mbTime||'08:00',rec:{type:'none',dow:[],dom:''},alerts:['15m','due'],subs:[],notes:'',delegTo:'',followUp:'',rodId:'',status:'open',created:Date.now()};S.tasks.push(m)}
+  return m}
+function mbAside(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:[],due:'',time:S.settings.mbTime||'08:00'};const subs=m.subs||[];
+  const dd=m.due?diffDays(m.due,today()):null,when=m.due?(dd===0?'Today':dd===1?'Tomorrow':fmtD(m.due).slice(0,5)):'Set Date';
+  return `<div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.file}</svg></i><span>Morning Brief</span><b class="${m.due&&dd<=0?'mbnow':''}">${when}</b></div>
+  <div class="mbwhen">${dateField('mbDate',m.due,'mbSetDate(this.value)')}<input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div>
+  ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span><button class="btn sm" style="border:0" onclick="mbDel('${x.id}')" title="Remove">✕</button></div>`).join('')}
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn pri" onclick="mbAdd()" style="white-space:nowrap">＋ Add</button></div>`}
+function mbAdd(){const v=val('mbnew').trim();if(!v)return;const m=getMB();m.subs=m.subs||[];m.subs.push({id:uid(),text:v,done:false});save();render();setTimeout(()=>{const e=document.getElementById('mbnew');if(e)e.focus()},30)}
+function mbTog(id){const m=getMB();const x=m.subs.find(y=>y.id===id);if(x)x.done=!x.done;save();render()}
+function mbDel(id){const m=getMB();m.subs=m.subs.filter(y=>y.id!==id);save();render()}
+function mbSetDate(v){const m=getMB();m.due=v||'';clearFired(m.id);save();render();if(v)toast('MB Set For '+fmtD(v))}
+function mbSetTime(v){const m=getMB();m.time=v;S.settings.mbTime=v;clearFired(m.id);save();render()}
 function asideHTML(){
   const t=today(),done=S.checklist.log[t]||[],items=S.checklist.items;const n=items.filter(i=>done.includes(i.id)).length;
   const pct=items.length?Math.round(100*n/items.length):0;
@@ -729,6 +749,7 @@ function asideHTML(){
   <div class="prog"><i style="width:${pct}%"></i></div>
   ${items.map(i=>`<div class="cl-item ${done.includes(i.id)?'d':''}"><input type="checkbox" ${done.includes(i.id)?'checked':''} onchange="togCL('${i.id}')"><span style="flex:1">${esc(i.text)}</span><button class="btn sm" style="border:0" onclick="delCL('${i.id}')" title="Remove">✕</button></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="clnew" placeholder="Add checklist item" onkeydown="if(event.key==='Enter')addCL()"><button class="btn pri" onclick="addCL()" style="white-space:nowrap">＋ Add</button></div>
+  ${mbAside()}
   <div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.moon}</svg></i><span>Today's Salah</span></div>
   <div class="salah compact">${PRAYERS.map(p=>{const v=(S.salah.log[t]||{})[p];return `<button class="sbtn ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}" onclick="cycleSalah('${t}','${p}')" title="Tap: Prayed → Missed → Qaza → Clear"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i>${v?`<em class="st">${v==='ok'?'✓':v==='miss'?'✕':'↺'}</em>`:''}${p==='Maghrib'?'Maghrib':p}</button>`}).join('')}</div>
   ${(()=>{const q=salahStats().outstanding;return `<button class="qzbar ${q?'due':'clr'}" onclick="go('habits')"><span>Qaza Outstanding</span><b>${q}</b></button>`})()}
