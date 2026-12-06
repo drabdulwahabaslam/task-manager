@@ -85,6 +85,9 @@ th,td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-alig
 th{background:var(--khaki)}
 .mbwhen{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}.mbwhen .dfield input[type=text]{flex:1;min-width:0}
 .sidehead b.mbnow{background:#b3261e;color:#fff}
+.pagehead .phb{flex:0 0 auto;font-size:15px;letter-spacing:0}.phb{margin-left:auto;background:#ffd34d;color:#1e2612;border-radius:16px;padding:5px 14px;font:700 15px 'Saira Semi Condensed',Arial;white-space:nowrap;flex:0 0 auto}.phb.red{background:#b3261e;color:#fff}
+.hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
+.hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
 .cl-item input{width:auto}
 .cl-item.d span{text-decoration:line-through;color:var(--mut)}
@@ -279,7 +282,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-06a';
+const APP_VER='2026-12-06b';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -299,7 +302,7 @@ const PICO={Fajr:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 9V3M9 6l3-3 3 3M4 15l
 const PRAYERS=['Fajr','Zuhr','Asr','Maghrib','Isha'];
 const CATS=['Ops / Comd','State / Return','Report','Admin','Medical Cover','ROD','Training','Personal'];
 const ALERTS=[['due','At due time'],['15m','15 min before'],['1h','1 hr before'],['1d','1 day before (0800)'],['hourly','Hourly nag until done']];
-const VIEWS=[['today','Today'],['tasks','All Tasks'],['mine','Assigned By Me'],['rod','ROD'],['suspense','Suspense Register'],['deleg','Delegation'],['habits','Habits & Salah'],['summary','Summary'],['settings','Settings & Backup']];
+const VIEWS=[['today','Today'],['mb','Morning Brief'],['tasks','All Tasks'],['mine','Assigned By Me'],['rod','ROD'],['suspense','Suspense Register'],['deleg','Delegation'],['salah','Salah Tracker'],['habits','Habits'],['summary','Summary'],['settings','Settings & Backup']];
 
 /* ---------- date helpers (local time) ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -442,7 +445,7 @@ function vToday(){
   const nr=rods[0],nrd=nr?diffDays(nr.date,t):null;
   const pills=[['Overdue','clock',od.length,od.length?'red':'grn',"jump('secOd')"],['Due Today','cal',due.length,due.length?'amb':'grn',"jump('secDue')"],
    ['Open P1','flag',p1,p1?'red':'grn',"taskFilter.pri='P1';taskFilter.status='open';go('tasks')"],['F/U Due','users',fu.length,fu.length?'amb':'grn',"go('deleg')"],
-   ['Done Today','check',doneToday,doneToday?'grn':'gry',"sumPeriod='today';go('summary')"],['Salah Today','moon',sOk+'/5',sMiss?'red':sOk===5?'grn':'amb',"go('habits')"],
+   ['Done Today','check',doneToday,doneToday?'grn':'gry',"sumPeriod='today';go('summary')"],['Salah Today','moon',sOk+'/5',sMiss?'red':sOk===5?'grn':'amb',"go('salah')"],
    ['Checklist','list',cd+'/'+cn,cd>=cn?'grn':'amb',"jump('aside')"]];
   if(nr)pills.push(['Next ROD','road',nrd===0?'TODAY':'D-'+nrd,nrd<=1?'red':nrd<=3?'amb':'gry',"go('rod')"]);
   const nd=new Date();
@@ -595,7 +598,7 @@ function salahStats(){
   return {miss,ok,qz,unlogged,outstanding};
 }
 let salahDay=null;
-function vHabits(){
+function vSalah(){
   const t=today(),d=salahDay||t,l=S.salah.log[d]||{};const st=salahStats();
   const days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));
   const lbl={ok:'Prayed',miss:'Missed',qaza:'Qaza Offered'};
@@ -620,16 +623,30 @@ function vHabits(){
   <div style="overflow:auto"><table class="hgrid"><tr><th></th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}</tr>
   ${PRAYERS.map(p=>`<tr><th>${p}</th>${days.map(x=>{const v=(S.salah.log[x]||{})[p];return `<td style="background:${v==='ok'?'#cfe8cf':v==='miss'?'#f6c7c0':v==='qaza'?'#fbe7a8':''}" onclick="cycleSalah('${x}','${p}')">${v==='ok'?'✔':v==='miss'?'✖':v==='qaza'?'↺':''}</td>`}).join('')}</tr>`).join('')}
   </table></div>
-  <div style="margin-top:20px">${pageHead('check','Habit Tracker',`<button class="btn gold" onclick="addHabit()"><b>＋</b> New Habit</button>`)}</div>
-  <div style="overflow:auto"><table class="hgrid"><tr><th>Habit</th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}<th>Streak</th><th></th></tr>
-  ${S.habits.map(h=>`<tr><th style="text-align:left">${esc(h.name)}</th>${days.map(x=>`<td class="${(S.habitLog[x]||{})[h.id]?'y':''}" onclick="togHabit('${x}','${h.id}')">${(S.habitLog[x]||{})[h.id]?'✔':''}</td>`).join('')}<td><b>${streak(h.id)}</b></td><td><button class="btn sm red" onclick="delHabit('${h.id}')">✕</button></td></tr>`).join('')}
-  </table></div>`;
+  `;
+}
+function vHabitsPage(){
+  const t=today(),days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));const lg=S.habitLog[t]||{};const n=S.habits.filter(h=>lg[h.id]).length;
+  return `${pageHead('check','Habits',`<span class="phb">${n}/${S.habits.length} Today</span>`)}
+  <div class="card">
+   <div class="hchips">${S.habits.map(h=>`<button class="${lg[h.id]?'on':''}" onclick="togHabit('${t}','${h.id}')">${lg[h.id]?'✓ ':''}${esc(h.name)}</button>`).join('')||'<span class="muted">Nil</span>'}</div>
+  </div>
+  <div class="card">
+   <div style="overflow:auto"><table class="hgrid"><tr><th style="text-align:left">Habit</th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}<th>Streak</th><th></th></tr>
+   ${S.habits.map(h=>`<tr><th style="text-align:left;min-width:170px"><input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Edit Name"></th>${days.map(x=>`<td class="${(S.habitLog[x]||{})[h.id]?'y':''}" onclick="togHabit('${x}','${h.id}')">${(S.habitLog[x]||{})[h.id]?'✔':''}</td>`).join('')}<td><b>${streak(h.id)}</b></td><td><button class="btn sm red" title="Delete" onclick="delHabit('${h.id}')">✕</button></td></tr>`).join('')}
+   </table></div>
+   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
+  </div>`;
 }
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
 function payQaza(n){S.salah.qazaPaid=Math.max(0,(S.salah.qazaPaid||0)+n);save();render()}
 function togHabit(d,id){const l=S.habitLog[d]=S.habitLog[d]||{};l[id]=!l[id];save();render()}
-function addHabit(){const n=prompt('Habit name');if(n&&n.trim()){S.habits.push({id:uid(),name:n.trim()});save();render()}}
-function delHabit(id){if(confirm('Remove habit?')){S.habits=S.habits.filter(h=>h.id!==id);save();render()}}
+function addHabit(){const n=val('hnew').trim();if(!n){document.getElementById('hnew').focus();return}S.habits.push({id:uid(),name:n});save();render();toast('Habit Added')}
+function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){h.name=v;save();toast('Renamed')}else render()}
+let lastDelHabit=null;
+function undoHabit(){if(!lastDelHabit)return;S.habits.splice(lastDelHabit.i,0,lastDelHabit.h);lastDelHabit=null;save();render();toast('Restored')}
+function delHabit(id){const i=S.habits.findIndex(h=>h.id===id);if(i<0)return;lastDelHabit={i,h:S.habits[i]};S.habits.splice(i,1);save();render();toastUndo('Habit Deleted','undoHabit()')}
+function toastUndo(msg,fn){const e=document.getElementById('toast');e.innerHTML=esc(msg)+` <button class="btn sm" style="margin-left:8px" onclick="${fn};this.parentNode.style.display='none'">Undo</button>`;e.style.display='block';clearTimeout(window._tu);window._tu=setTimeout(()=>e.style.display='none',6000)}
 function streak(id){let n=0,d=today();if(!(S.habitLog[d]||{})[id])d=addDays(d,-1);while((S.habitLog[d]||{})[id]){n++;d=addDays(d,-1)}return n}
 
 /* ---------- summary ---------- */
@@ -668,10 +685,7 @@ function vSummary(){
   <table><tr><th>Tasked by</th><th>Completed</th><th>Still open</th></tr>
   ${S.taskers.map(x=>`<tr><td>${esc(x.name)}</td><td>${s.byT[x.name]||0}</td><td>${s.open.filter(o=>o.by===x.name).length}</td></tr>`).join('')}</table>
   <h3>Completed items</h3>
-  <table><tr><th>When</th><th>Task</th><th>By</th><th>On time</th></tr>${s.hist.slice().reverse().map(h=>`<tr><td>${fmtD(ymd(new Date(h.at)))} ${pad(new Date(h.at).getHours())}${pad(new Date(h.at).getMinutes())}</td><td>${esc(h.title)}</td><td>${esc(h.by||'')}</td><td>${h.onTime?'✔':'✖'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nil</td></tr>'}</table>
-  <h3>Text version (copy to WhatsApp / email)</h3>
-  <textarea id="sumtxt" style="min-height:150px">${esc(summaryText())}</textarea>
-  <button class="btn" onclick="copyTxt('sumtxt')">📋 Copy</button>`;
+  <table><tr><th>When</th><th>Task</th><th>By</th><th>On time</th></tr>${s.hist.slice().reverse().map(h=>`<tr><td>${fmtD(ymd(new Date(h.at)))} ${pad(new Date(h.at).getHours())}${pad(new Date(h.at).getMinutes())}</td><td>${esc(h.title)}</td><td>${esc(h.by||'')}</td><td>${h.onTime?'✔':'✖'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nil</td></tr>'}</table>`;
 }
 function copyTxt(id){const el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast('Copied')}
 
@@ -740,6 +754,20 @@ function mbAside(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{s
   <div class="mbwhen">${dateField('mbDate',m.due,'mbSetDate(this.value)')}<input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div>
   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span><button class="btn sm" style="border:0" onclick="mbDel('${x.id}')" title="Remove">✕</button></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn pri" onclick="mbAdd()" style="white-space:nowrap">＋ Add</button></div>`}
+function vMB(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:[],due:'',time:S.settings.mbTime||'08:00'};const subs=m.subs||[];
+  const dd=m.due?diffDays(m.due,today()):null,when=m.due?(dd===0?'Today':dd===1?'Tomorrow':DOW[parseD(m.due).getDay()]+' '+fmtD(m.due)):'Date Not Set';
+  const past=S.tasks.filter(x=>x.kind==='mb'&&x.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,5);
+  return `${pageHead('file','Morning Brief',`<span class="phb ${m.due&&dd<=0?'red':''}">${when}${m.due&&m.time?' · '+fmtT(m.time):''}</span>`)}
+  <div class="card">
+   <div class="grid2"><div><label>Next MB Date</label>${dateField('mbDate',m.due,'mbSetDate(this.value)')}</div><div><label>Time</label><input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div></div>
+  </div>
+  ${secHead('','list','Points For Next MB',subs.length,'olv')}
+  <div class="card">
+   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span><button class="btn sm" style="border:0" onclick="mbDel('${x.id}')" title="Remove">✕</button></div>`).join('')}
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" class="qa-big" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()" style="white-space:nowrap"><b>＋</b> Add</button></div>
+   ${m.id&&m.due?`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" onclick="completeTask('${m.id}')">✔ MB Held – Carry Forward Pending</button></div>`:''}
+  </div>
+  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+past.map(p=>`<div class="card"><b>${fmtD(p.due||ymd(new Date(p.doneAt)))}</b>${(p.subs||[]).map(x=>`<div class="cl-item d"><span>✔</span><span>${esc(x.text)}</span></div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join(''):''}`}
 function mbAdd(){const v=val('mbnew').trim();if(!v)return;const m=getMB();m.subs=m.subs||[];m.subs.push({id:uid(),text:v,done:false});save();render();setTimeout(()=>{const e=document.getElementById('mbnew');if(e)e.focus()},30)}
 function mbTog(id){const m=getMB();const x=m.subs.find(y=>y.id===id);if(x)x.done=!x.done;save();render()}
 function mbDel(id){const m=getMB();m.subs=m.subs.filter(y=>y.id!==id);save();render()}
@@ -752,12 +780,9 @@ function asideHTML(){
   <div class="prog"><i style="width:${pct}%"></i></div>
   ${items.map(i=>`<div class="cl-item ${done.includes(i.id)?'d':''}"><input type="checkbox" ${done.includes(i.id)?'checked':''} onchange="togCL('${i.id}')"><span style="flex:1">${esc(i.text)}</span><button class="btn sm" style="border:0" onclick="delCL('${i.id}')" title="Remove">✕</button></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="clnew" placeholder="Add checklist item" onkeydown="if(event.key==='Enter')addCL()"><button class="btn pri" onclick="addCL()" style="white-space:nowrap">＋ Add</button></div>
-  ${mbAside()}
   <div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.moon}</svg></i><span>Today's Salah</span></div>
   <div class="salah compact">${PRAYERS.map(p=>{const v=(S.salah.log[t]||{})[p];return `<button class="sbtn ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}" onclick="cycleSalah('${t}','${p}')" title="Tap: Prayed → Missed → Qaza → Clear"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i>${v?`<em class="st">${v==='ok'?'✓':v==='miss'?'✕':'↺'}</em>`:''}${p==='Maghrib'?'Maghrib':p}</button>`}).join('')}</div>
-  ${(()=>{const q=salahStats().outstanding;return `<button class="qzbar ${q?'due':'clr'}" onclick="go('habits')"><span>Qaza Outstanding</span><b>${q}</b></button>`})()}
-  <div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.check}</svg></i><span>Habits Today</span></div>
-  ${S.habits.map(h=>`<div class="cl-item ${(S.habitLog[t]||{})[h.id]?'d':''}"><input type="checkbox" ${(S.habitLog[t]||{})[h.id]?'checked':''} onchange="togHabit('${t}','${h.id}')"><span>${esc(h.name)}</span></div>`).join('')}`;
+  ${(()=>{const q=salahStats().outstanding;return `<button class="qzbar ${q?'due':'clr'}" onclick="go('salah')"><span>Qaza Outstanding</span><b>${q}</b></button>`})()}`;
 }
 function togCL(id){const t=today();const a=S.checklist.log[t]=S.checklist.log[t]||[];const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);save();renderAside()}
 function addCL(){const v=val('clnew').trim();if(!v)return;S.checklist.items.push({id:uid(),text:v});save();renderAside()}
@@ -911,9 +936,9 @@ function renderAside(){document.getElementById('aside').innerHTML=asideHTML();if
 function render(){
   tick();
   document.getElementById('nav').innerHTML=navHTML();
-  const mob=[['today','Today'],['tasks','Tasks'],['mine','Assigned'],['checklist','Checklist'],['rod','ROD'],['habits','Salah'],['deleg','Deleg'],['suspense','Suspense'],['summary','Summary'],['settings','Settings']];
+  const mob=[['today','Today'],['mb','MB'],['tasks','Tasks'],['mine','Assigned'],['checklist','Checklist'],['rod','ROD'],['salah','Salah'],['habits','Habits'],['deleg','Deleg'],['suspense','Suspense'],['summary','Summary'],['settings','Settings']];
   document.getElementById('mobnav').innerHTML=mob.map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
-  const m={today:vToday,tasks:()=>vTasks('in'),mine:()=>vTasks('out'),rod:vROD,suspense:vSuspense,deleg:vDeleg,habits:vHabits,summary:vSummary,settings:vSettings,checklist:asideHTML}[view]||vToday;
+  const m={today:vToday,tasks:()=>vTasks('in'),mine:()=>vTasks('out'),rod:vROD,suspense:vSuspense,deleg:vDeleg,mb:vMB,salah:vSalah,habits:vHabitsPage,summary:vSummary,settings:vSettings,checklist:asideHTML}[view]||vToday;
   document.getElementById('main').innerHTML=m();
   document.getElementById('aside').innerHTML=asideHTML();
   const nb=document.getElementById('btnNotif');nb.style.display=('Notification' in window&&Notification.permission!=='granted')?'':'none';
