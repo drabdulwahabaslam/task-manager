@@ -116,6 +116,7 @@ th{background:var(--khaki)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 10px}
 .modal.on{display:flex}
 .modal .box{background:#fff;border-radius:10px;max-width:640px;width:100%;padding:16px 18px}
+.updbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:74px;z-index:70;align-items:center;gap:8px;padding:10px 18px;border-radius:24px;border:2px solid #8a6d10;background:linear-gradient(180deg,#ffe07a,#e0b52c);color:#1e2612;font:700 15px 'Saira Semi Condensed',Arial;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--olive);color:#fff;padding:10px 14px;border-radius:8px;z-index:60;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
 .banner{background:#fff4d6;border:1px solid #e3c46a;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:10px}
 .fab{display:none}
@@ -275,8 +276,10 @@ th{background:var(--khaki)}
 <button class="fab noprint" onclick="openQuick()">＋</button>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
+<button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
+const APP_VER='2026-12-06a';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -967,8 +970,13 @@ setInterval(()=>{if(!document.getElementById('modal').classList.contains('on')&&
 
 /* ---------- service worker (only when served over http/https) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{});
+  const chkUpd=()=>fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const APP_VER='([^']+)'/);
+    if(m&&m[1]!==APP_VER)document.getElementById('updbar').style.display='flex'}).catch(()=>{});
+  setTimeout(chkUpd,2500);setInterval(chkUpd,20*60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
 }
+async function applyUpdate(){try{if(swReg)await swReg.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}
 render();checkAlerts();
 </script>
 </body>
