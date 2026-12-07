@@ -93,6 +93,33 @@ th{background:var(--khaki)}
 .yn{position:fixed;inset:0;background:rgba(20,26,12,.55);display:none;align-items:center;justify-content:center;z-index:90}.yn.on{display:flex}
 .ynbox{background:#fffdf6;border-radius:14px;border-top:4px solid #b3261e;padding:18px 20px;width:min(340px,90vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4);font:600 17px 'Saira Semi Condensed',Arial;color:#1e2612}
 .ynic{font-size:30px;margin-bottom:6px}.ynbtns{display:flex;gap:10px;justify-content:center;margin-top:16px}.ynbtns .btn{min-width:110px}
+.shero{background:radial-gradient(circle at 85% 10%,rgba(255,211,77,.18),transparent 40%),linear-gradient(135deg,#1e2612,#3d4a2a 70%,#2c351e);border-radius:16px;padding:16px;border-bottom:4px solid #c9a227;box-shadow:0 10px 26px -12px rgba(20,26,12,.7);margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.shero::after{content:"☪";position:absolute;right:-10px;bottom:-34px;font-size:150px;color:rgba(255,211,77,.06);pointer-events:none}
+.shero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.snav{display:flex;align-items:center;gap:12px}.snav div{display:flex;flex-direction:column}.snav b{font:700 26px 'Saira Semi Condensed',Arial;color:#ffd34d;letter-spacing:.5px}.snav span{color:#e6d9a3;font-size:14px}
+.snav button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,211,77,.5);background:rgba(255,255,255,.08);color:#ffd34d;font-size:14px;cursor:pointer}.snav button:disabled{opacity:.3}
+.sring,.qring{position:relative;display:grid;place-items:center}.sring>div,.qring>div{position:absolute;text-align:center;display:flex;flex-direction:column;line-height:1}
+.sring b{font:700 30px 'Saira Semi Condensed',Arial;color:#fff}.sring small{font-size:16px;color:#e6d9a3}.sring span{font-size:11px;color:#e6d9a3;letter-spacing:.5px;margin-top:2px}
+.salah.big{gap:10px}.salah.big .sbtn{background:rgba(255,255,255,.95);padding:14px 4px 10px;border-radius:14px;font-size:16px}.salah.big .sbtn i{width:50px;height:50px}.salah.big .sbtn i svg{width:28px;height:28px}
+.salah.big .sbtn.ok{background:linear-gradient(180deg,#f3fbf3,#d3ecd4)}.salah.big .sbtn.miss{background:linear-gradient(180deg,#fff6f5,#f8d5d1)}.salah.big .sbtn.qz{background:linear-gradient(180deg,#fffaf0,#f8e6b0)}
+.stiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stile{--c:#6b705f;--c2:#9aa08f;background:linear-gradient(180deg,#fff,#f6f3ea);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;box-shadow:0 4px 12px -8px rgba(30,38,18,.5);border-left:5px solid var(--c)}
+.stile i{grid-row:1/3;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--c2),var(--c));box-shadow:0 4px 10px -4px var(--c)}
+.stile i svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.stile b{font:700 28px/1 'Saira Semi Condensed',Arial;color:var(--c)}.stile span{font:600 12.5px 'Saira Semi Condensed',Arial;color:var(--mut);letter-spacing:.3px}
+.stile.red{--c:#b3261e;--c2:#e35d52}.stile.grn{--c:#2e7d32;--c2:#5fb064}.stile.amb{--c:#c86a12;--c2:#f0a347}.stile.gold{--c:#a37f10;--c2:#ffd34d}
+.qcard{display:flex;align-items:center;gap:16px;background:linear-gradient(100deg,#fffdf6,#f6efd9);border:1px solid #e3d6a8;border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:0 4px 12px -8px rgba(30,38,18,.5)}
+.qring circle:first-child{stroke:#e8e2cc}.qring b{font:700 19px 'Saira Semi Condensed',Arial;color:#2e7d32}.qring span{font-size:10.5px;color:var(--mut)}
+.qmid{flex:1}.qmid h3{margin:0 0 4px;font:700 19px 'Saira Semi Condensed',Arial;color:var(--olive)}.qmid b{font-size:17px;color:#1e2612}.qbtns{display:flex;gap:8px;align-items:center}
+.scal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 4px 12px -8px rgba(30,38,18,.5)}
+.scal-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}.scal-h span{font:700 18px 'Saira Semi Condensed',Arial;color:var(--olive)}.scal-h em{font-style:normal;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.scal table{border-collapse:separate;border-spacing:3px;width:100%}.scal th{font:600 12px 'Saira Semi Condensed',Arial;color:var(--mut);text-align:center;background:none;border:0;padding:2px}.scal th small{display:block;font-size:10px;opacity:.8}
+.scal tr th:first-child{text-align:left;color:var(--olive);font-size:13.5px;padding-right:6px}.scal th.tdy{color:#fff;background:linear-gradient(180deg,#56663b,#2f3a1f);border-radius:8px}
+.scal td{text-align:center;cursor:pointer;border:0;padding:1px}
+.dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eeeadf;font-style:normal;font-size:11px;font-weight:800;color:#fff;transition:transform .12s;vertical-align:middle}
+.scal td:hover .dot{transform:scale(1.15)}.dot.ok{background:linear-gradient(145deg,#5fb064,#2e7d32)}.dot.miss{background:linear-gradient(145deg,#e35d52,#b3261e)}.dot.qz{background:linear-gradient(145deg,#ffd34d,#c29a2a);color:#1e2612}
+.scal-h .dot{width:12px;height:12px;margin-left:6px}
+@media (max-width:700px){.stiles{grid-template-columns:1fr 1fr}.qcard{flex-wrap:wrap}.salah.big{gap:5px}.salah.big .sbtn{font-size:12.5px;padding:10px 1px 8px}.salah.big .sbtn i{width:38px;height:38px}.salah.big .sbtn i svg{width:22px;height:22px}.salah.big .sbtn small{font-size:9px}.sring svg{width:76px;height:76px}.snav b{font-size:21px}}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -290,7 +317,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-07d';
+const APP_VER='2026-12-07e';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -614,28 +641,36 @@ function vSalah(){
   const t=today(),d=salahDay||t,l=S.salah.log[d]||{};const st=salahStats();
   const days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));
   const lbl={ok:'Prayed',miss:'Missed',qaza:'Qaza Offered'};
-  return `${pageHead('moon','Salah Tracker')}
-  <div class="card">
-   <div class="row" style="justify-content:space-between"><div>
-    <button class="btn sm" onclick="salahDay=addDays('${d}',-1);render()">◀</button>
-    <b>${DOW[parseD(d).getDay()]} ${fmtD(d)}</b>
-    <button class="btn sm" onclick="salahDay=('${d}'<'${t}')?addDays('${d}',1):'${t}';render()">▶</button></div>
-    <div class="muted">Tap: Prayed → Missed → Qaza Offered → Clear</div></div>
-   <div class="salah" style="margin-top:10px">${PRAYERS.map(p=>`<button class="sbtn ${l[p]==='ok'?'ok':l[p]==='miss'?'miss':l[p]==='qaza'?'qz':''}" onclick="cycleSalah('${d}','${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i>${l[p]?`<em class="st">${l[p]==='ok'?'✓':l[p]==='miss'?'✕':'↺'}</em>`:''}${p}<small>${lbl[l[p]]||'Tap To Mark'}</small></button>`).join('')}</div>
+  const dn=PRAYERS.filter(p=>l[p]==='ok'||l[p]==='qaza').length,pct=dn/5;
+  const full=x=>{const q=S.salah.log[x]||{};return PRAYERS.every(p=>q[p]==='ok'||q[p]==='qaza')};
+  let stk=0,c=full(t)?t:addDays(t,-1);while(full(c)){stk++;c=addDays(c,-1)}
+  const paid=S.salah.qazaPaid||0,qp=st.miss?Math.min(1,paid/st.miss):1;
+  const ring=(f,col,sz)=>{const r=sz/2-6,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
+  const tile=(ic,n,lab,cls)=>`<div class="stile ${cls}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><b>${n}</b><span>${lab}</span></div>`;
+  return `<div class="shero">
+   <div class="shero-top">
+    <div class="snav"><button onclick="salahDay=addDays('${d}',-1);render()">◀</button><div><b>${d===t?'Today':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][parseD(d).getDay()]}</b><span>${fmtD(d)}</span></div><button onclick="salahDay=('${d}'<'${t}')?addDays('${d}',1):'${t}';render()" ${d>=t?'disabled':''}>▶</button></div>
+    <div class="sring">${ring(pct,'#ffd34d',96)}<div><b>${dn}<small>/5</small></b><span>Offered</span></div></div>
+   </div>
+   <div class="salah big">${PRAYERS.map(p=>`<button class="sbtn ${l[p]==='ok'?'ok':l[p]==='miss'?'miss':l[p]==='qaza'?'qz':''}" onclick="cycleSalah('${d}','${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i>${l[p]?`<em class="st">${l[p]==='ok'?'✓':l[p]==='miss'?'✕':'↺'}</em>`:''}${p}<small>${lbl[l[p]]||'Tap To Mark'}</small></button>`).join('')}</div>
   </div>
-  <div>
-   <span class="stat red"><b>${st.outstanding}</b>Qaza Outstanding</span>
-   <span class="stat"><b>${st.miss}</b>Total Missed</span>
-   <span class="stat grn"><b>${st.ok}</b>Prayed (Logged)</span>
-   <span class="stat amb"><b>${st.unlogged}</b>Not Logged (7 Days)</span>
+  <div class="stiles">
+   ${tile('<path d="M12 3v10M12 17v.5"/><circle cx="12" cy="12" r="10"/>',st.outstanding,'Qaza Outstanding',st.outstanding?'red':'grn')}
+   ${tile('<path d="M4 12c0-4 3.5-8 8-8M20 12c0 4-3.5 8-8 8M8 4l4 0 0 4M16 20l-4 0 0-4"/>',stk,'Day Streak (5/5)','gold')}
+   ${tile('<path d="M5 12l5 5L20 7"/>',st.ok,'Prayed (Logged)','grn')}
+   ${tile('<path d="M6 6l12 12M18 6 6 18"/>',st.miss,'Total Missed','amb')}
   </div>
-  <div class="row noprint" style="margin-bottom:12px"><button class="btn" onclick="payQaza(1)">+1 Qaza Offered (Reduce Outstanding)</button><button class="btn sm" onclick="payQaza(-1)">Undo</button>
-   <span class="muted">Qaza Paid: ${S.salah.qazaPaid||0}</span></div>
-  <h3>Last 14 Days</h3>
-  <div style="overflow:auto"><table class="hgrid"><tr><th></th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}</tr>
-  ${PRAYERS.map(p=>`<tr><th>${p}</th>${days.map(x=>{const v=(S.salah.log[x]||{})[p];return `<td style="background:${v==='ok'?'#cfe8cf':v==='miss'?'#f6c7c0':v==='qaza'?'#fbe7a8':''}" onclick="cycleSalah('${x}','${p}')">${v==='ok'?'✔':v==='miss'?'✖':v==='qaza'?'↺':''}</td>`}).join('')}</tr>`).join('')}
-  </table></div>
-  `;
+  <div class="qcard">
+   <div class="qring">${ring(qp,'#2e7d32',84)}<div><b>${Math.round(qp*100)}%</b><span>Cleared</span></div></div>
+   <div class="qmid"><h3>Qaza Register</h3><div><b>${paid}</b> Offered · <b>${st.outstanding}</b> Outstanding</div></div>
+   <div class="qbtns"><button class="btn gold" onclick="payQaza(1)"><b>＋</b> Qaza Offered</button><button class="btn sm" onclick="payQaza(-1)">Undo</button></div>
+  </div>
+  <div class="scal">
+   <div class="scal-h"><span>Last 14 Days</span><em><i class="dot ok"></i>Prayed <i class="dot miss"></i>Missed <i class="dot qz"></i>Qaza</em></div>
+   <div id="scalWrap" style="overflow:auto"><table><tr><th></th>${days.map(x=>`<th class="${x===t?'tdy':''}"><small>${DOW[parseD(x).getDay()].slice(0,2)}</small>${parseD(x).getDate()}</th>`).join('')}</tr>
+   ${PRAYERS.map(p=>`<tr><th>${p}</th>${days.map(x=>{const v=(S.salah.log[x]||{})[p];return `<td onclick="cycleSalah('${x}','${p}')"><i class="dot ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}">${v==='ok'?'✓':v==='miss'?'✕':v==='qaza'?'↺':''}</i></td>`}).join('')}</tr>`).join('')}
+   </table></div>
+  </div>`;
 }
 function vHabitsPage(){
   const t=today(),days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));const lg=S.habitLog[t]||{};const n=S.habits.filter(h=>lg[h.id]).length;
@@ -979,6 +1014,7 @@ function render(){
   document.getElementById('mobnav').innerHTML=mob.map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
   const m={today:vToday,tasks:()=>vTasks('in'),mine:()=>vTasks('out'),rod:vROD,suspense:vSuspense,deleg:vDeleg,mb:vMB,salah:vSalah,habits:vHabitsPage,summary:vSummary,settings:vSettings,checklist:asideHTML}[view]||vToday;
   document.getElementById('main').innerHTML=m();
+  const sw=document.getElementById('scalWrap');if(sw)sw.scrollLeft=sw.scrollWidth;
   document.getElementById('aside').innerHTML=asideHTML();
   const nb=document.getElementById('btnNotif');nb.style.display=('Notification' in window&&Notification.permission!=='granted')?'':'none';
 }
