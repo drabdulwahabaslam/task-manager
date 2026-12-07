@@ -435,7 +435,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08j';
+const APP_VER='2026-12-08k';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -635,9 +635,9 @@ function vToday(){
   return `<div class="dayhead"><div class="dnum">${pad(nd.getDate())}</div><div class="dmid"><div class="dname">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][nd.getDay()]}</div>
    <div class="dfull">${['January','February','March','April','May','June','July','August','September','October','November','December'][nd.getMonth()]} ${nd.getFullYear()}</div></div><div class="dtime"><b id="dayTime">${pad(nd.getHours())}${pad(nd.getMinutes())}</b><small id="daySec">:${pad(nd.getSeconds())}</small><span>HRS</span></div>
   <div class="pills">${pills.map(x=>`<button class="pill ${x[3]} ${x[5]&&x[5]===todaySec?'act':''}" onclick="${x[4]}"><i><svg viewBox="0 0 24 24">${ICO[x[1]]}</svg></i><span><b>${x[2]}</b><em>${x[0]}</em></span></button>`).join('')}</div></div>
-  <div class="bigbars">${mbBar(t)}${rodBar(t)}</div>
   ${X?`<div id="secX" class="secx">${secHead('',X[0],X[1],X[2].length,X[3]).replace('</div>',`<button class="secclose" onclick="todaySec='';render()">✕</button></div>`)}${listHTML(X[2],X[4])}</div>`:''}
   ${secHead('secDue','cal','Due Today',due.length,due.length?'amb':'grn')}${listHTML(due,'Nil Due Today.')}
+  <div class="bigbars" style="margin-top:14px">${mbBar(t)}${rodBar(t)}</div>
   ${(()=>{const L=(S.doneLog||[]).filter(e=>ymd(new Date(e.at))===t).slice().reverse();return L.length?secHead('','check','Completed Today',L.length,'grn')+`<div class="donelist">${L.map(e=>`<div class="drow"><i>✓</i><span>${esc(e.title)}</span><small>${pad(new Date(e.at).getHours())}${pad(new Date(e.at).getMinutes())} hrs</small><button class="btn sm" onclick="undoDone(${e.at})">↺ Undo</button></div>`).join('')}</div>`:''})()}`;
 }
 function mbBar(t){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');const n=m?(m.subs||[]).length:0,dn=m?(m.subs||[]).filter(x=>x.done).length:0;
