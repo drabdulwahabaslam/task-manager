@@ -86,7 +86,13 @@ th{background:var(--khaki)}
 .mbwhen{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}.mbwhen .dfield input[type=text]{flex:1;min-width:0}
 .sidehead b.mbnow{background:#b3261e;color:#fff}
 .pagehead .phb{flex:0 0 auto;font-size:15px;letter-spacing:0}.phb{margin-left:auto;background:#ffd34d;color:#1e2612;border-radius:16px;padding:5px 14px;font:700 15px 'Saira Semi Condensed',Arial;white-space:nowrap;flex:0 0 auto}.phb.red{background:#b3261e;color:#fff}
-.chips button.xc{position:relative;padding-right:26px}.chips .cx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;background:rgba(30,38,18,.12);color:#7a2a20}.chips .cx:hover{background:#b3261e;color:#fff}.chips button.on .cx{background:rgba(255,255,255,.25);color:#fff}
+.chips .cx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;background:rgba(30,38,18,.12);color:#7a2a20}.chips .cx:hover{background:#b3261e;color:#fff}.chips button.on .cx{background:rgba(255,255,255,.25);color:#fff}
+[data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lpon{animation:lpp .35s}@keyframes lpp{50%{transform:scale(.96);filter:brightness(.9)}}
+.grip{display:inline-grid;place-items:center;width:22px;height:30px;margin-right:6px;color:#9aa08f;font-style:normal;font-size:16px;cursor:grab;border-radius:6px;vertical-align:middle;touch-action:none}.grip:hover{background:#eee9da;color:var(--olive)}
+.yn{position:fixed;inset:0;background:rgba(20,26,12,.55);display:none;align-items:center;justify-content:center;z-index:90}.yn.on{display:flex}
+.ynbox{background:#fffdf6;border-radius:14px;border-top:4px solid #b3261e;padding:18px 20px;width:min(340px,90vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4);font:600 17px 'Saira Semi Condensed',Arial;color:#1e2612}
+.ynic{font-size:30px;margin-bottom:6px}.ynbtns{display:flex;gap:10px;justify-content:center;margin-top:16px}.ynbtns .btn{min-width:110px}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -280,10 +286,11 @@ th{background:var(--khaki)}
 <button class="fab noprint" onclick="openQuick()">＋</button>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
+<div id="yn" class="yn"><div class="ynbox"><div class="ynic">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-07c';
+const APP_VER='2026-12-07d';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -398,7 +405,8 @@ function completeTask(id){
   save();render();
 }
 function reopenTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.status='open';t.doneAt=null;save();render()}
-function delTask(id){if(!confirm('Delete this task?'))return;S.tasks=S.tasks.filter(x=>x.id!==id);save();closeModal();render()}
+function delTask(id){const t=S.tasks.find(x=>x.id===id);askYN('Delete "'+(t?t.title:'Task')+'"?',()=>{delTaskNow(id);closeModal()})}
+function delTaskNow(id){S.tasks=S.tasks.filter(x=>x.id!==id);save();render();toast('Task Deleted')}
 function clearFired(id){for(const k in S.fired)if(k.includes(id))delete S.fired[k]}
 function taskerPri(name){const t=S.taskers.find(x=>x.name.toLowerCase()===String(name||'').toLowerCase());return t?t.pri:'P3'}
 
@@ -407,7 +415,7 @@ function taskHTML(t){
   const od=isOverdue(t),d=dueOf(t),r=rodOf(t);
   let dueTxt='';
   if(d){const dd=diffDays(d,today());dueTxt=(dd===0?'Today':dd===1?'Tomorrow':dd===-1?'Yesterday':fmtD(d))+(t.time?' '+fmtT(t.time):'');}
-  return `<div class="task ${priOf(t)} ${t.status==='done'?'done':''} ${od?'overdue':''}">
+  return `<div class="task ${priOf(t)} ${t.status==='done'?'done':''} ${od?'overdue':''}" data-lp="delTaskNow('${t.id}')" data-lpn="${esc(t.title)}">
    <button class="chk" title="Mark done" onclick="${t.status==='done'?`reopenTask('${t.id}')`:`completeTask('${t.id}')`}"></button>
    <div class="body" onclick="openTask('${t.id}')" style="cursor:pointer">
      <div class="tt">${esc(t.title)}${(t.subs||[]).length?` <span class="subcount">☑ ${t.subs.filter(x=>x.done).length}/${t.subs.length}</span>`:''}</div>
@@ -531,11 +539,11 @@ function rodTaskRow(t){
   const offs=[-3,-2,-1,0,1,2];if(!offs.includes(Number(t.rodOffset||0)))offs.push(Number(t.rodOffset));
   return `<div class="rtask" data-id="${t.id||''}">
    <div class="row" style="flex-wrap:nowrap"><select class="roff" style="width:92px">${offs.map(o=>`<option value="${o}" ${Number(t.rodOffset||0)===o?'selected':''}>${o===0?'D-Day':'D'+(o>0?'+'+o:o)}</option>`).join('')}</select>
-    <input class="rtitle" value="${esc(t.title)}" placeholder="ROD task"><button class="btn sm red" title="Remove task" onclick="this.closest('.rtask').remove()">✕</button></div>
+    ${GRIP.replace('__CODE__',"el.closest('.rtask').remove()").replace('__N__','ROD Task')}<input class="rtitle" value="${esc(t.title)}" placeholder="ROD Task"></div>
    <div class="rsubs">${(t.subs||[]).map(rodSubRow).join('')}</div>
    <button class="btn sm" style="margin-left:100px" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',rodSubRow({text:''}));this.previousElementSibling.lastElementChild.querySelector('input').focus()">＋ Sub-Task</button></div>`;
 }
-function rodSubRow(x){return `<div class="rsub" data-id="${x.id||''}" data-done="${x.done?1:''}"><span>↳</span><input value="${esc(x.text)}" placeholder="Sub-task"><button class="btn sm" style="border:0" onclick="this.parentNode.remove()">✕</button></div>`}
+function rodSubRow(x){return `<div class="rsub" data-id="${x.id||''}" data-done="${x.done?1:''}">${GRIP.replace('__CODE__',"el.parentNode.remove()").replace('__N__','Sub-Task')}<input value="${esc(x.text)}" placeholder="Sub-Task"></div>`}
 function readRodTasks(){return [...document.querySelectorAll('#rtList .rtask')].map(el=>({id:el.dataset.id,off:Number(el.querySelector('.roff').value)||0,title:el.querySelector('.rtitle').value.trim(),
   subs:[...el.querySelectorAll('.rsub')].map(r=>({id:r.dataset.id||uid(),text:r.querySelector('input').value.trim(),done:!!r.dataset.done})).filter(x=>x.text)})).filter(x=>x.title)}
 function saveROD(id){
@@ -550,7 +558,8 @@ function saveROD(id){
     else S.tasks.push({id:uid(),title:x.title,by:'Self',pri:'P1',cat:'ROD',rodId:r.id,rodOffset:x.off,time:'',alerts:S.settings.defAlerts.slice(),status:'open',created:Date.now(),rec:{type:'none'},subs:x.subs})});
   save();closeModal();render();toast('ROD saved – '+rows.length+' task(s)');
 }
-function delROD(id){if(!confirm('Delete ROD and its linked tasks?'))return;S.rods=S.rods.filter(r=>r.id!==id);S.tasks=S.tasks.filter(t=>t.rodId!==id);save();closeModal();render()}
+function delROD(id){askYN('Delete This ROD And Its Linked Tasks?',()=>{delRODNow(id);closeModal()})}
+function delRODNow(id){S.rods=S.rods.filter(r=>r.id!==id);S.tasks=S.tasks.filter(t=>t.rodId!==id);save();render();toast('ROD Deleted')}
 function reschedROD(id){
   const r=S.rods.find(x=>x.id===id);
   openModal(`<div class="qa-head"><span class="plus rodi"><svg viewBox="0 0 24 24">${ICO.road}</svg></span><div><h2 style="margin:0">Change ROD Date</h2><div class="muted">${esc(r.name)} · Current ${fmtD(r.date)} · ${S.tasks.filter(t=>t.rodId===id).length} Linked Tasks Will Move</div></div></div>
@@ -632,11 +641,11 @@ function vHabitsPage(){
   const t=today(),days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));const lg=S.habitLog[t]||{};const n=S.habits.filter(h=>lg[h.id]).length;
   return `${pageHead('check','Habits',`<span class="phb">${n}/${S.habits.length} Today</span>`)}
   <div class="card">
-   <div class="hchips">${S.habits.map(h=>`<button class="${lg[h.id]?'on':''}" onclick="togHabit('${t}','${h.id}')">${lg[h.id]?'✓ ':''}${esc(h.name)}</button>`).join('')||'<span class="muted">Nil</span>'}</div>
+   <div class="hchips">${S.habits.map(h=>`<button class="${lg[h.id]?'on':''}" data-lp="delHabit('${h.id}')" data-lpn="${esc(h.name)}" onclick="togHabit('${t}','${h.id}')">${lg[h.id]?'✓ ':''}${esc(h.name)}</button>`).join('')||'<span class="muted">Nil</span>'}</div>
   </div>
   <div class="card">
-   <div style="overflow:auto"><table class="hgrid"><tr><th style="text-align:left">Habit</th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}<th>Streak</th><th></th></tr>
-   ${S.habits.map(h=>`<tr><th style="text-align:left;min-width:170px"><input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Edit Name"></th>${days.map(x=>`<td class="${(S.habitLog[x]||{})[h.id]?'y':''}" onclick="togHabit('${x}','${h.id}')">${(S.habitLog[x]||{})[h.id]?'✔':''}</td>`).join('')}<td><b>${streak(h.id)}</b></td><td><button class="btn sm red" title="Delete" onclick="delHabit('${h.id}')">✕</button></td></tr>`).join('')}
+   <div style="overflow:auto"><table class="hgrid"><tr><th style="text-align:left">Habit</th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}<th>Streak</th></tr>
+   ${S.habits.map(h=>`<tr><th style="text-align:left;min-width:190px;white-space:nowrap">${GRIP.replace('__CODE__',`delHabit('${h.id}')`).replace('__N__',esc(h.name))}<input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Edit Name"></th>${days.map(x=>`<td class="${(S.habitLog[x]||{})[h.id]?'y':''}" onclick="togHabit('${x}','${h.id}')">${(S.habitLog[x]||{})[h.id]?'✔':''}</td>`).join('')}<td><b>${streak(h.id)}</b></td></tr>`).join('')}
    </table></div>
    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
   </div>`;
@@ -648,7 +657,7 @@ function addHabit(){const n=val('hnew').trim();if(!n){document.getElementById('h
 function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){h.name=v;save();toast('Renamed')}else render()}
 let lastDelHabit=null;
 function undoHabit(){if(!lastDelHabit)return;S.habits.splice(lastDelHabit.i,0,lastDelHabit.h);lastDelHabit=null;save();render();toast('Restored')}
-function delHabit(id){const i=S.habits.findIndex(h=>h.id===id);if(i<0)return;lastDelHabit={i,h:S.habits[i]};S.habits.splice(i,1);save();render();toastUndo('Habit Deleted','undoHabit()')}
+function delHabit(id){const i=S.habits.findIndex(h=>h.id===id);if(i<0)return;lastDelHabit={i,h:S.habits[i]};S.habits.splice(i,1);save();render();toast('Habit Deleted')}
 function toastUndo(msg,fn){const e=document.getElementById('toast');e.innerHTML=esc(msg)+` <button class="btn sm" style="margin-left:8px" onclick="${fn};this.parentNode.style.display='none'">Undo</button>`;e.style.display='block';clearTimeout(window._tu);window._tu=setTimeout(()=>e.style.display='none',6000)}
 function streak(id){let n=0,d=today();if(!(S.habitLog[d]||{})[id])d=addDays(d,-1);while((S.habitLog[d]||{})[id]){n++;d=addDays(d,-1)}return n}
 
@@ -710,7 +719,7 @@ function vSettings(){
   <div class="card"><h3>Tasking authorities & default priority</h3>
    <div class="muted">New task priority is auto-set from this list. You can always override per task.</div>
    <table><tr><th>Tasked by</th><th>Default Pri</th><th></th></tr>
-   ${S.taskers.map((x,i)=>`<tr><td><input value="${esc(x.name)}" onchange="renTasker(${i},this.value)"></td><td><select onchange="S.taskers[${i}].pri=this.value;save()">${['P1','P2','P3','P4'].map(p=>`<option ${x.pri===p?'selected':''}>${p}</option>`).join('')}</select></td><td><button class="btn sm red" onclick="S.taskers.splice(${i},1);save();render()">✕</button></td></tr>`).join('')}
+   ${S.taskers.map((x,i)=>`<tr><td style="white-space:nowrap">${GRIP.replace('__CODE__',`S.taskers.splice(${i},1);save();render()`).replace('__N__',esc(x.name))}<input style="width:calc(100% - 30px)" value="${esc(x.name)}" onchange="renTasker(${i},this.value)"></td><td><select onchange="S.taskers[${i}].pri=this.value;save()">${['P1','P2','P3','P4'].map(p=>`<option ${x.pri===p?'selected':''}>${p}</option>`).join('')}</select></td></tr>`).join('')}
    </table><button class="btn sm" style="margin-top:6px" onclick="S.taskers.push({name:'New',pri:'P2'});save();render()">+ Add</button></div>
   <div class="card"><h3>ROD standard task template</h3><div class="muted">One per line: <b>offset|task</b> (offset in days from ROD, e.g. -1 = day before, 0 = ROD day)</div>
    <textarea style="min-height:110px" onchange="S.rodTemplate=this.value.split('\\n').filter(x=>x.trim());save()">${esc(S.rodTemplate.join('\n'))}</textarea></div>
@@ -731,7 +740,7 @@ function wipe(){if(prompt('Type ERASE to delete ALL data on this device')==='ERA
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function exportJSON(){S.settings.lastBackup=Date.now();save();download('TaskManager-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');render()}
 function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.tasks||!d.settings)throw 0;
-  if(!confirm('Replace ALL data on this device with the backup ('+d.tasks.length+' tasks)?'))return;S=Object.assign(defaults(),d);save();render();toast('Backup imported')}catch(e){alert('Not a valid Task Manager backup file')}};r.readAsText(f)}
+  askYN('Replace ALL Data On This Device With The Backup ('+d.tasks.length+' Tasks)?',()=>{S=Object.assign(defaults(),d);save();render();toast('Backup Imported')})}catch(e){alert('Not a valid Task Manager backup file')}};r.readAsText(f)}
 function exportICS(){
   const st=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const now=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TaskManager//EN','CALSCALE:GREGORIAN'];
@@ -755,7 +764,7 @@ function mbAside(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{s
   const dd=m.due?diffDays(m.due,today()):null,when=m.due?(dd===0?'Today':dd===1?'Tomorrow':fmtD(m.due).slice(0,5)):'Set Date';
   return `<div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.file}</svg></i><span>Morning Brief</span><b class="${m.due&&dd<=0?'mbnow':''}">${when}</b></div>
   <div class="mbwhen">${dateField('mbDate',m.due,'mbSetDate(this.value)')}<input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div>
-  ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span><button class="btn sm" style="border:0" onclick="mbDel('${x.id}')" title="Remove">✕</button></div>`).join('')}
+  ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn pri" onclick="mbAdd()" style="white-space:nowrap">＋ Add</button></div>`}
 function vMB(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:[],due:'',time:S.settings.mbTime||'08:00'};const subs=m.subs||[];
   const dd=m.due?diffDays(m.due,today()):null,when=m.due?(dd===0?'Today':dd===1?'Tomorrow':DOW[parseD(m.due).getDay()]+' '+fmtD(m.due)):'Date Not Set';
@@ -766,11 +775,11 @@ function vMB(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:
   </div>
   ${secHead('','list','Points For Next MB',subs.length,'olv')}
   <div class="card">
-   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span><button class="btn sm" style="border:0" onclick="mbDel('${x.id}')" title="Remove">✕</button></div>`).join('')}
+   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span></div>`).join('')}
    <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" class="qa-big" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()" style="white-space:nowrap"><b>＋</b> Add</button></div>
    ${m.id&&m.due?`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" onclick="completeTask('${m.id}')">✔ MB Held – Carry Forward Pending</button></div>`:''}
   </div>
-  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+past.map(p=>`<div class="card"><b>${fmtD(p.due||ymd(new Date(p.doneAt)))}</b>${(p.subs||[]).map(x=>`<div class="cl-item d"><span>✔</span><span>${esc(x.text)}</span></div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join(''):''}`}
+  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+past.map(p=>`<div class="card" data-lp="delTaskNow('${p.id}')" data-lpn="MB ${fmtD(p.due||ymd(new Date(p.doneAt)))}"><b>${fmtD(p.due||ymd(new Date(p.doneAt)))}</b>${(p.subs||[]).map(x=>`<div class="cl-item d"><span>✔</span><span>${esc(x.text)}</span></div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join(''):''}`}
 function mbAdd(){const v=val('mbnew').trim();if(!v)return;const m=getMB();m.subs=m.subs||[];m.subs.push({id:uid(),text:v,done:false});save();render();setTimeout(()=>{const e=document.getElementById('mbnew');if(e)e.focus()},30)}
 function mbTog(id){const m=getMB();const x=m.subs.find(y=>y.id===id);if(x)x.done=!x.done;save();render()}
 function mbDel(id){const m=getMB();m.subs=m.subs.filter(y=>y.id!==id);save();render()}
@@ -781,7 +790,7 @@ function asideHTML(){
   const pct=items.length?Math.round(100*n/items.length):0;
   return `<div class="sidehead"><i><svg viewBox="0 0 24 24">${ICO.list}</svg></i><span>Daily Checklist</span><b>${n}/${items.length}</b></div><div class="muted">${fmtD(t)} · Auto-Resets Daily</div>
   <div class="prog"><i style="width:${pct}%"></i></div>
-  ${items.map(i=>`<div class="cl-item ${done.includes(i.id)?'d':''}"><input type="checkbox" ${done.includes(i.id)?'checked':''} onchange="togCL('${i.id}')"><span style="flex:1">${esc(i.text)}</span><button class="btn sm" style="border:0" onclick="delCL('${i.id}')" title="Remove">✕</button></div>`).join('')}
+  ${items.map(i=>`<div class="cl-item ${done.includes(i.id)?'d':''}" data-lp="delCL('${i.id}')" data-lpn="${esc(i.text)}"><input type="checkbox" ${done.includes(i.id)?'checked':''} onchange="togCL('${i.id}')"><span style="flex:1">${esc(i.text)}</span></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="clnew" placeholder="Add checklist item" onkeydown="if(event.key==='Enter')addCL()"><button class="btn pri" onclick="addCL()" style="white-space:nowrap">＋ Add</button></div>
   <div class="sidehead" style="margin-top:16px"><i><svg viewBox="0 0 24 24">${ICO.moon}</svg></i><span>Today's Salah</span></div>
   <div class="salah compact">${PRAYERS.map(p=>{const v=(S.salah.log[t]||{})[p];return `<button class="sbtn ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}" onclick="cycleSalah('${t}','${p}')" title="Tap: Prayed → Missed → Qaza → Clear"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i>${v?`<em class="st">${v==='ok'?'✓':v==='miss'?'✕':'↺'}</em>`:''}${p==='Maghrib'?'Maghrib':p}</button>`}).join('')}</div>
@@ -789,7 +798,7 @@ function asideHTML(){
 }
 function togCL(id){const t=today();const a=S.checklist.log[t]=S.checklist.log[t]||[];const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);save();renderAside()}
 function addCL(){const v=val('clnew').trim();if(!v)return;S.checklist.items.push({id:uid(),text:v});save();renderAside()}
-function delCL(id){if(!confirm('Remove this checklist item permanently?'))return;S.checklist.items=S.checklist.items.filter(i=>i.id!==id);save();renderAside()}
+function delCL(id){S.checklist.items=S.checklist.items.filter(i=>i.id!==id);save();renderAside()}
 
 /* ---------- task modal ---------- */
 /* ---------- task form (one pattern for Quick Add, New, Edit, Assign) ---------- */
@@ -837,10 +846,10 @@ function fDraw(){
   if(!F)return;const pri=F.pri||(F.OUT?'P2':F.by?taskerPri(F.by):'P3'),t=today();
   const hid=S.settings.hidePeople||[],names=F.OUT?[...new Set(S.tasks.filter(x=>x.kind==='out'&&x.delegTo&&!hid.includes(x.delegTo)).map(x=>x.delegTo).concat(F.to?[F.to]:[]))]:S.taskers.map(x=>x.name).concat(F.by&&!S.taskers.some(x=>x.name===F.by)?[F.by]:[]);
   const cur=F.OUT?F.to:F.by;
-  document.getElementById('fBy').innerHTML=names.map(n=>`<button class="xc ${cur===n?'on':''}" data-n="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}<i class="cx" title="Delete" onclick="event.stopPropagation();fDelBy(this.parentNode.dataset.n)">✕</i></button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
+  document.getElementById('fBy').innerHTML=names.map(n=>`<button class="${cur===n?'on':''}" data-n="${esc(n)}" data-lp="fDelBy(el.dataset.n)" data-lpn="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}</button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
   document.getElementById('fPri').innerHTML=['P1','P2','P3','P4'].map(p=>`<button class="${pri===p?'on '+p:''}" onclick="F.pri='${p}';F.priTouched=true;fDraw()">${p}</button>`).join('');
   const cust=(S.settings.recDays||[]).slice();if(F.rec.startsWith('d:')&&!cust.includes(+F.rec.slice(2)))cust.push(+F.rec.slice(2));
-  document.getElementById('fRec').innerHTML=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].concat(cust.map(n=>['d:'+n,'Every '+n+' Days'])).map(([v,l])=>`<button class="${v.startsWith('d:')?'xc ':''}${F.rec===v?'on':''}" onclick="F.rec=F.rec==='${v}'?'none':'${v}';fDraw()">${l}${v.startsWith('d:')?`<i class="cx" title="Delete" onclick="event.stopPropagation();fDelRec(${v.slice(2)})">✕</i>`:''}</button>`).join('')+`<button class="other" onclick="fShowRec()">＋ Other</button>`;
+  document.getElementById('fRec').innerHTML=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].concat(cust.map(n=>['d:'+n,'Every '+n+' Days'])).map(([v,l])=>`<button class="${F.rec===v?'on':''}" ${v.startsWith('d:')?`data-lp="fDelRec(${v.slice(2)})" data-lpn="${l}"`:''} onclick="F.rec=F.rec==='${v}'?'none':'${v}';fDraw()">${l}</button>`).join('')+`<button class="other" onclick="fShowRec()">＋ Other</button>`;
   document.getElementById('fRecX').innerHTML=F.rec==='weekly'?`<label>Repeat On</label><div class="chips">${DOW.map((d,i)=>`<button class="${F.dow.includes(i)?'on':''}" onclick="fTog(F.dow,${i})">${d}</button>`).join('')}</div>`
     :F.rec==='monthly'?`<label>Day Of Month</label><input type="number" min="1" max="31" id="f_dom" value="${F.dom||''}" style="width:110px" onchange="F.dom=this.value">`:'';
   const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
@@ -860,8 +869,8 @@ function fAddRec(){const n=Math.round(+val('fRecN'));if(!(n>=2&&n<=365)){toast('
 let lastDel=null;
 function fDelBy(n){if(F.OUT){S.settings.hidePeople=S.settings.hidePeople||[];S.settings.hidePeople.push(n);if(F.to===n)F.to='';lastDel={t:'p',n}}
   else{const i=S.taskers.findIndex(x=>x.name===n);if(i>=0){lastDel={t:'k',i,v:S.taskers[i]};S.taskers.splice(i,1)}if(F.by===n)F.by=''}
-  save();fDraw();toastUndo('"'+n+'" Deleted','undoDel()')}
-function fDelRec(n){S.settings.recDays=(S.settings.recDays||[]).filter(x=>x!==n);if(F.rec==='d:'+n)F.rec='none';lastDel={t:'r',n};save();fDraw();toastUndo('Every '+n+' Days Deleted','undoDel()')}
+  save();fDraw();toast('"'+n+'" Deleted')}
+function fDelRec(n){S.settings.recDays=(S.settings.recDays||[]).filter(x=>x!==n);if(F.rec==='d:'+n)F.rec='none';lastDel={t:'r',n};save();fDraw();toast('Every '+n+' Days Deleted')}
 function undoDel(){const d=lastDel;if(!d)return;if(d.t==='k')S.taskers.splice(d.i,0,d.v);if(d.t==='p')S.settings.hidePeople=(S.settings.hidePeople||[]).filter(x=>x!==d.n);if(d.t==='r'){S.settings.recDays=(S.settings.recDays||[]).concat(d.n).sort((a,b)=>a-b)}
   lastDel=null;save();if(F)fDraw();render()}
 function fTog(arr,v){const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);fDraw()}
@@ -912,9 +921,9 @@ function saveTask(){
 /* ---------- sub-tasks ---------- */
 function togSub(tid,sid){const t=S.tasks.find(x=>x.id===tid);const s=(t.subs||[]).find(x=>x.id===sid);if(!s)return;s.done=!s.done;
   save();render();if(t.subs.length&&t.subs.every(x=>x.done)&&t.status!=='done')toast('All sub-tasks done – tick the main task when complete')}
-function subsEditor(subs){return `<div id="subEd">${subs.map(x=>`<div class="cl-item sub-row" data-id="${x.id}" data-done="${x.done?1:''}"><input type="checkbox" ${x.done?'checked':''}><input class="subtxt" value="${esc(x.text)}" style="flex:1"><button class="btn sm" style="border:0" onclick="this.parentNode.remove()">✕</button></div>`).join('')}</div>
+function subsEditor(subs){return `<div id="subEd">${subs.map(x=>`<div class="cl-item sub-row" data-id="${x.id}" data-done="${x.done?1:''}">${GRIP.replace('__CODE__','el.parentNode.remove()').replace('__N__',esc(x.text))}<input type="checkbox" ${x.done?'checked':''}><input class="subtxt" value="${esc(x.text)}" style="flex:1"></div>`).join('')}</div>
   <div class="row" style="flex-wrap:nowrap"><input id="subNew" placeholder="+ Add Sub-Task" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubRow()}"><button class="btn sm" onclick="addSubRow()">Add</button></div>`}
-function addSubRow(){const v=val('subNew').trim();if(!v)return;document.getElementById('subEd').insertAdjacentHTML('beforeend',`<div class="cl-item sub-row" data-id="${uid()}"><input type="checkbox"><input class="subtxt" value="${esc(v)}" style="flex:1"><button class="btn sm" style="border:0" onclick="this.parentNode.remove()">✕</button></div>`);document.getElementById('subNew').value=''}
+function addSubRow(){const v=val('subNew').trim();if(!v)return;document.getElementById('subEd').insertAdjacentHTML('beforeend',`<div class="cl-item sub-row" data-id="${uid()}">${GRIP.replace('__CODE__','el.parentNode.remove()').replace('__N__',esc(v))}<input type="checkbox"><input class="subtxt" value="${esc(v)}" style="flex:1"></div>`);document.getElementById('subNew').value=''}
 function readSubs(){const out=[...document.querySelectorAll('#subEd .sub-row')].map(r=>({id:r.dataset.id,text:r.querySelector('.subtxt').value.trim(),done:r.querySelector('input[type=checkbox]').checked})).filter(x=>x.text);
   const pend=val('subNew').trim();if(pend)out.push({id:uid(),text:pend,done:false});return out}
 
@@ -928,6 +937,21 @@ function dfText(id){const t=document.getElementById(id+'_t'),v=parseDMY(t.value)
   const h=document.getElementById(id);h.value=v;t.value=toDMY(v);h.dispatchEvent(new Event('change'))}
 function dfSet(id,v,silent){const h=document.getElementById(id);if(!h)return;h.value=v;document.getElementById(id+'_t').value=toDMY(v);if(!silent)h.dispatchEvent(new Event('change'))}
 function dfDisable(id,on){document.getElementById(id).disabled=on;document.getElementById(id+'_t').disabled=on}
+/* ---------- long-press delete with Yes / No ---------- */
+const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
+let ynFn=null,lpT=null,lpXY=null,lpEat=0;
+function askYN(msg,fn){ynFn=fn;document.getElementById('ynMsg').textContent=msg;document.getElementById('yn').classList.add('on')}
+function ynAns(y){document.getElementById('yn').classList.remove('on');const f=ynFn;ynFn=null;if(y&&f)f()}
+function lpFire(el){lpT=null;lpEat=Date.now();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
+  el.classList.add('lpon');setTimeout(()=>el.classList.remove('lpon'),400);
+  const code=el.dataset.lp,n=el.dataset.lpn||'This Entry';askYN('Delete "'+n+'"?',()=>{try{Function('el',code)(el)}catch(e){console.error(e)}})}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lp]');if(!el||e.button>0)return;
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);lpT=setTimeout(()=>lpFire(el),650)});
+['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT);lpT=null},true));
+document.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10){clearTimeout(lpT);lpT=null}});
+document.addEventListener('click',e=>{if(Date.now()-lpEat<700){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('change',e=>{if(Date.now()-lpEat<700&&e.target.type==='checkbox'){e.target.checked=!e.target.checked;e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-lp]');if(!el||['INPUT','TEXTAREA'].includes(e.target.tagName))return;e.preventDefault();clearTimeout(lpT);lpFire(el)});
 /* ---------- modal / toast / util ---------- */
 function openModal(h){document.getElementById('mbox').innerHTML=h;document.getElementById('modal').classList.add('on')}
 function closeModal(){document.getElementById('modal').classList.remove('on')}
