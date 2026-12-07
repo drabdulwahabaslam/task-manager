@@ -283,7 +283,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-07b';
+const APP_VER='2026-12-07c';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -844,7 +844,10 @@ function fDraw(){
   document.getElementById('fRecX').innerHTML=F.rec==='weekly'?`<label>Repeat On</label><div class="chips">${DOW.map((d,i)=>`<button class="${F.dow.includes(i)?'on':''}" onclick="fTog(F.dow,${i})">${d}</button>`).join('')}</div>`
     :F.rec==='monthly'?`<label>Day Of Month</label><input type="number" min="1" max="31" id="f_dom" value="${F.dom||''}" style="width:110px" onchange="F.dom=this.value">`:'';
   const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
-  document.getElementById('fRod').innerHTML=`<button class="${!F.rod?'on':''}" onclick="F.rod='';fDraw()">No</button>`+rods.map(r=>`<button class="${F.rod===r.id?'on':''}" onclick="F.rod='${r.id}';fDraw()">${esc(r.name)} · ${fmtD(r.date)}</button>`).join('');
+  const up=rods.filter(r=>r.date>=t);
+  document.getElementById('fRod').innerHTML=`<button class="${F.rod?'on':''}" onclick="if(!F.rod)F.rod='${up.length?up[0].id:'new'}';fDraw()">Yes</button><button class="${!F.rod?'on':''}" onclick="F.rod='';fDraw()">No</button>`
+    +(F.rod?`<div style="margin-top:6px">${rods.length?rods.map(r=>`<button class="${F.rod===r.id?'on':''}" onclick="F.rod='${r.id}';fDraw()">${esc(r.name)}</button>`).join(''):''}<button class="other ${F.rod==='new'?'on':''}" onclick="F.rod='new';fDraw()">＋ New ROD</button></div>`
+      +(F.rod==='new'?`<div style="margin-top:6px;max-width:260px">${dateField('f_rodnew',F.rodNew||'','F.rodNew=this.value')}</div>`:''):'');
   document.getElementById('fDueRow').style.display=F.rod?'none':'';
   document.getElementById('fDue').innerHTML=[[t,'Today'],[addDays(t,1),'Tomorrow']].map(([v,l])=>`<button class="${F.due===v?'on':''}" onclick="F.due=F.due==='${v}'?'':'${v}';fDraw()">${l}</button>`).join('');
   dfSet('f_due',F.due||'',true);
@@ -894,6 +897,8 @@ function saveTask(){
   let due=(p&&p.due)||F.due,time=(p&&p.time)||val('f_time');
   if(!F.rod&&!due&&(time||recType!=='none'))due=today();
   const dom=Number(val('f_dom')||F.dom)||(due?parseD(due).getDate():1);
+  if(F.rod==='new'){const d=val('f_rodnew')||F.rodNew;if(!d){toast('Enter ROD Date');return}
+    let r=S.rods.find(x=>x.date===d);if(!r){r={id:uid(),name:'ROD '+fmtD(d),date:d,log:[]};S.rods.push(r)}F.rod=r.id}
   const old=editId?S.tasks.find(x=>x.id===editId):null;
   const data={title,by,pri,due:F.rod?'':due,time,rodId:F.rod,rodOffset:F.rod?((old&&old.rodId===F.rod&&old.rodOffset)||0):0,
     rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom,n:recN},
