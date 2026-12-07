@@ -228,6 +228,12 @@ th{background:var(--khaki)}
 .mbpts .vsub .mbn{margin-left:auto;flex:0 0 64px;align-self:stretch;margin-top:-4px;margin-bottom:-4px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#3e5a72,#2c3a4a);color:#ffd34d;font:700 22px/1 'Saira Semi Condensed',Arial}
 .mbpts .vsub .mbn small{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#e6d9a3;margin-bottom:2px}
 .mbpts .vsub.d i{background:linear-gradient(145deg,#5fb064,#2e7d32);border-color:#2e7d32}.mbpts .vsub.d{background:linear-gradient(90deg,#eef6ea,#fff 60%)}.mbpts .vsub.d::before{background:linear-gradient(180deg,#5fb064,#2e7d32)}.mbpts .vsub.d .mbn{background:linear-gradient(160deg,#a9d3ab,#5fb064);color:#1e4d22}.mbpts .vsub.d .mbn small{color:#1e4d22}
+.scal table{border-spacing:4px 6px}.dot{width:30px;height:30px;font-size:13px}.scal td{padding:2px}
+.scal td.csel,.scal th.csel{background:rgba(201,162,39,.16)}.scal th.csel{border-radius:8px 8px 0 0}
+.scal td:hover .dot{transform:none}.scal th:not(:first-child),.scal td{cursor:pointer}
+.ehint{font:600 11.5px 'Saira Semi Condensed',Arial;color:#a37f10;margin-right:8px;letter-spacing:.3px}
+.shero.flash{box-shadow:0 0 0 4px #ffd34d,0 10px 26px -12px rgba(20,26,12,.7)}
+@media (max-width:600px){.dot{width:26px;height:26px}}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -429,7 +435,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08i';
+const APP_VER='2026-12-08j';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -812,9 +818,9 @@ function vSalah(){
    <div class="qbtns"><button class="btn gold" onclick="payQaza(1)"><b>＋</b> Qaza Offered</button><button class="btn sm" onclick="payQaza(-1)">Undo</button></div>
   </div>
   <div class="scal">
-   <div class="scal-h"><span>Last 14 Days</span><em><i class="dot ok"></i>Prayed <i class="dot miss"></i>Missed <i class="dot qz"></i>Qaza</em></div>
-   <div id="scalWrap" style="overflow:auto"><table><tr><th></th>${days.map(x=>`<th class="${x===t?'tdy':''}"><small>${DOW[parseD(x).getDay()].slice(0,2)}</small>${parseD(x).getDate()}</th>`).join('')}</tr>
-   ${PRAYERS.map(p=>`<tr><th>${p}</th>${days.map(x=>{const v=(S.salah.log[x]||{})[p];return `<td onclick="cycleSalah('${x}','${p}')"><i class="dot ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}">${v==='ok'?'✓':v==='miss'?'✕':v==='qaza'?'↺':''}</i></td>`}).join('')}</tr>`).join('')}
+   <div class="scal-h"><span>Last 14 Days</span><em><b class="ehint">Tap A Day To Edit</b><i class="dot ok"></i>Prayed <i class="dot miss"></i>Missed <i class="dot qz"></i>Qaza</em></div>
+   <div id="scalWrap" style="overflow:auto"><table><tr><th></th>${days.map(x=>`<th class="${x===t?'tdy':''} ${x===d?'csel':''}" onclick="salahPick('${x}')"><small>${DOW[parseD(x).getDay()].slice(0,2)}</small>${parseD(x).getDate()}</th>`).join('')}</tr>
+   ${PRAYERS.map(p=>`<tr><th>${p}</th>${days.map(x=>{const v=(S.salah.log[x]||{})[p];return `<td class="${x===d?'csel':''}" onclick="salahPick('${x}')"><i class="dot ${v==='ok'?'ok':v==='miss'?'miss':v==='qaza'?'qz':''}">${v==='ok'?'✓':v==='miss'?'✕':v==='qaza'?'↺':''}</i></td>`}).join('')}</tr>`).join('')}
    </table></div>
   </div>`;
 }
@@ -831,6 +837,7 @@ function vHabitsPage(){
    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
   </div>`;
 }
+function salahPick(x){salahDay=x;render();const h=document.querySelector('.shero');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),900)}}
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
 function payQaza(n){S.salah.qazaPaid=Math.max(0,(S.salah.qazaPaid||0)+n);save();render()}
 function togHabit(d,id){const l=S.habitLog[d]=S.habitLog[d]||{};l[id]=!l[id];save();render()}
