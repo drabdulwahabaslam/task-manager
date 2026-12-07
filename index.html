@@ -221,6 +221,13 @@ th{background:var(--khaki)}
 .nil{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#eef6ea,#f8f6ee);border:1px dashed #a9d3ab;font:600 15.5px 'Saira Semi Condensed',Arial;letter-spacing:.3px;color:#2e5a31}
 .nil i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#5fb064,#2e7d32);color:#fff;font-style:normal;font-size:13px;font-weight:800}
 .muted{font-size:13.5px!important;color:#565c4b}
+.mbpts .vsub{position:relative;gap:14px;padding:12px 10px 12px 18px;border-radius:14px;border:1px solid #e7e2d1;background:linear-gradient(180deg,#fff,#fbfaf4);box-shadow:0 3px 10px -6px rgba(30,38,18,.35);overflow:hidden;font:700 17px/1.3 'Saira Semi Condensed','Segoe UI',Arial;color:#1e2612;letter-spacing:.2px;transition:transform .12s,box-shadow .12s}
+.mbpts .vsub::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#6f93b3,#2c3a4a)}
+.mbpts .vsub:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(30,38,18,.55),0 0 0 1px rgba(201,162,39,.35)}
+.mbpts .vsub i{width:30px;height:30px;flex:0 0 30px;border-color:#6f93b3;background:radial-gradient(circle at 35% 30%,#fff,#f4f1e6)}
+.mbpts .vsub .mbn{margin-left:auto;flex:0 0 64px;align-self:stretch;margin-top:-4px;margin-bottom:-4px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#3e5a72,#2c3a4a);color:#ffd34d;font:700 22px/1 'Saira Semi Condensed',Arial}
+.mbpts .vsub .mbn small{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#e6d9a3;margin-bottom:2px}
+.mbpts .vsub.d i{background:linear-gradient(145deg,#5fb064,#2e7d32);border-color:#2e7d32}.mbpts .vsub.d{background:linear-gradient(90deg,#eef6ea,#fff 60%)}.mbpts .vsub.d::before{background:linear-gradient(180deg,#5fb064,#2e7d32)}.mbpts .vsub.d .mbn{background:linear-gradient(160deg,#a9d3ab,#5fb064);color:#1e4d22}.mbpts .vsub.d .mbn small{color:#1e4d22}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -422,7 +429,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08h';
+const APP_VER='2026-12-08i';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -953,7 +960,7 @@ function vMB(){const t=today(),m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done
   ${secHead('','list','Points For Next MB',subs.length,'olv')}
   <div class="mbpts">
    ${subs.length?`<div class="spbar big"><i style="width:${Math.round(100*dn/subs.length)}%"></i></div>`:''}
-   <div class="vsubs">${subs.map((x,i)=>`<div class="vsub ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}" onclick="mbTog('${x.id}')"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${esc(x.text)}</span><b class="mbn">${i+1}</b></div>`).join('')||'<div class="muted" style="padding:6px 2px">No Points Yet.</div>'}</div>
+   <div class="vsubs">${subs.map((x,i)=>`<div class="vsub ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}" onclick="mbTog('${x.id}')"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${esc(x.text)}</span><b class="mbn"><small>Point</small>${i+1}</b></div>`).join('')||'<div class="muted" style="padding:6px 2px">No Points Yet.</div>'}</div>
    <div class="mbadd"><input id="mbnew" placeholder="Add Point For Next MB…" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()"><b>＋</b> Add</button></div>
    ${m.id&&m.due?`<button class="mbheld" onclick="completeTask('${m.id}')"><b>✔</b> MB Held <small>Carry Forward Pending Points</small></button>`:''}
   </div>
