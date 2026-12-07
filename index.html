@@ -160,6 +160,7 @@ th{background:var(--khaki)}
 .vnotes{margin-top:12px;background:#fffbea;border:1px dashed #e3c46a;border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-size:14px}
 .vbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 @media (max-width:600px){.vgrid{grid-template-columns:1fr}.task .tt{font-size:15.5px}}
+.rodtasks{margin-top:8px}.rodtasks .task{margin-bottom:7px}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -361,7 +362,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08a';
+const APP_VER='2026-12-08b';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -573,9 +574,7 @@ function rodCard(r,t,later){
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">ROD Checklist · ${done}/${tasks.length} Done</span>
      <div class="acts"><button class="btn sm pri" onclick="reschedROD('${r.id}')">⇄ Change Date</button><button class="btn sm" onclick="editROD('${r.id}')">✎ Tasks &amp; Sub-Tasks</button>${tasks.length?'':`<button class="btn sm" onclick="addRODTasks('${r.id}')">＋ Std ROD Tasks</button>`}${later===false?'':''}<button class="btn sm red" onclick="delROD('${r.id}')">Delete</button></div></div>
     <div class="prog"><i style="width:${pct}%"></i></div>
-    ${tasks.map(x=>{const due=dueOf(x),od=isOverdue(x);return `<div class="cl-item ${x.status==='done'?'d':''}"><input type="checkbox" ${x.status==='done'?'checked':''} onchange="${x.status==='done'?`reopenTask('${x.id}')`:`completeTask('${x.id}')`}">
-      <span class="dtag">${dLbl(Number(x.rodOffset||0))}</span><span style="flex:1;cursor:pointer" onclick="openTask('${x.id}')">${esc(x.title)}</span>
-      <span class="muted" style="white-space:nowrap${od?';color:var(--p1);font-weight:700':''}">${fmtD(due)}${x.time?' '+fmtT(x.time):''}</span></div>${(x.subs||[]).length?`<div class="subs" style="margin:2px 0 6px 72px">${x.subs.map(y=>`<label class="${y.done?'d':''}"><input type="checkbox" ${y.done?'checked':''} onchange="togSub('${x.id}','${y.id}')"> ${esc(y.text)}</label>`).join('')}</div>`:''}`}).join('')||'<div class="muted">No ROD tasks yet. Click "＋ Std ROD Tasks".</div>'}
+    <div class="rodtasks">${tasks.map(taskHTML).join('')}</div>${tasks.length?'':'<div class="muted">No ROD Tasks Yet. Click "＋ Std ROD Tasks".</div>'}
     ${later.length?`<div class="muted" style="margin-top:8px">Later ROD: ${later.map(o=>`<span class="tag rod" style="cursor:pointer" onclick="go('rod')">${esc(o.name)} – ${fmtD(o.date)} (D-${diffDays(o.date,t)})</span>`).join(' ')}</div>`:''}
    </div></div>`;
 }
