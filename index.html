@@ -187,6 +187,23 @@ th{background:var(--khaki)}
 @keyframes blink{50%{opacity:.2}}
 @media (max-width:600px){.dtl{flex-basis:70px;width:70px}.dtl b.ad{font-size:13.5px}.dtl b{font-size:17px}.task .tt{font-size:16px}}
 .donelist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin-bottom:10px}.drow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line)}.drow:last-child{border:0}.drow i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#5fb064,#2e7d32);color:#fff;font-style:normal;font-size:12px;font-weight:800}.drow span{flex:1;color:#6b705f;text-decoration:line-through}.drow small{color:var(--mut)}
+.bigbars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 14px}
+.bbar{--c:#3d4a2a;--c2:#56663b;position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 14px 14px 14px;border-radius:16px;border:0;cursor:pointer;color:#fff;overflow:hidden;
+ background:radial-gradient(circle at 90% 0%,rgba(255,211,77,.22),transparent 45%),linear-gradient(120deg,#1e2612,var(--c) 70%,var(--c2));box-shadow:0 10px 22px -12px rgba(20,26,12,.8),inset 0 1px 0 rgba(255,255,255,.12);border-bottom:3px solid #c9a227;transition:transform .15s}
+.bbar:hover{transform:translateY(-2px)}
+.bbar i{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:linear-gradient(145deg,#ffe07a,#c9a227);box-shadow:0 4px 10px -4px #000}
+.bbar i svg{width:26px;height:26px;fill:none;stroke:#1e2612;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bb-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.bb-t small{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1.2px;text-transform:uppercase;color:#e6d9a3}
+.bb-t b{font:700 20px 'Saira Semi Condensed',Arial;color:#ffd34d;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bb-t span{font-size:13px;color:#f1ead0;margin-top:2px}
+.bb-c{font:800 15px 'Saira Semi Condensed',Arial;font-style:normal;padding:6px 12px;border-radius:12px;background:#ffd34d;color:#1e2612;white-space:nowrap;box-shadow:0 3px 8px -3px #000}
+.bbar.red .bb-c{background:linear-gradient(145deg,#ef7a6f,#b3261e);color:#fff;animation:pulseR 1.6s infinite}.bbar.amb .bb-c{background:linear-gradient(145deg,#f6b25e,#c86a12);color:#fff}.bbar.gry .bb-c{background:#9aa08f;color:#fff}
+.bb-go{font-size:28px;color:#ffd34d;opacity:.8}
+.bbar.mb{--c:#2c3a4a;--c2:#3e5a72}
+@keyframes pulseR{50%{box-shadow:0 0 0 6px rgba(179,38,30,.25)}}
+.pill.act{outline:3px solid #c9a227;outline-offset:1px}
+.secx{background:linear-gradient(180deg,#fbf6e6,transparent 80px);border-radius:14px;padding:6px 6px 2px;margin-bottom:10px;border:1px dashed #e3c46a}
+.secclose{margin-left:8px;width:28px;height:28px;border-radius:50%;border:1px solid #c9cdb4;background:#fff;cursor:pointer;font-weight:700;color:#6b705f}
+@media (max-width:700px){.bigbars{grid-template-columns:1fr}}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -388,7 +405,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08e';
+const APP_VER='2026-12-08f';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -561,40 +578,50 @@ const secHead=(id,ic,title,n,tone)=>`<div class="sechead ${tone}"${id?` id="${id
 const listHTML=(arr,empty)=>arr.length?arr.map(taskHTML).join(''):empty===false?'':`<div class="muted" style="padding:2px 4px 6px">${empty||'Nil'}</div>`;
 
 /* ---------- views ---------- */
+let todaySec='';
 function vToday(){
-  const t=today(),openAll=S.tasks.filter(x=>x.status!=='done'&&vis(x)),open=openAll.filter(x=>x.kind!=='out');
-  const outDue=sortTasks(openAll.filter(x=>x.kind==='out'&&(isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t))));
+  const t=today(),openAll=S.tasks.filter(x=>x.status!=='done'&&vis(x)),open=openAll.filter(x=>x.kind!=='out'&&x.kind!=='mb');
+  const outDue=openAll.filter(x=>x.kind==='out'&&(isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t)));
   const od=sortTasks(open.filter(isOverdue));
   const due=sortTasks(open.filter(x=>!isOverdue(x)&&dueOf(x)===t));
   const tm=addDays(t,1),tmr=sortTasks(open.filter(x=>dueOf(x)===tm));
-  const next=sortTasks(open.filter(x=>{const d=dueOf(x);return d&&d>tm&&d<=addDays(t,4)}));
+  const next=sortTasks(open.filter(x=>{const d=dueOf(x);return d&&d>tm&&d<=addDays(t,7)}));
   const nodate=sortTasks(open.filter(x=>!dueOf(x)));
-  const fu=open.filter(x=>x.delegTo&&x.followUp&&x.followUp<=t);
-  const rods=S.rods.filter(r=>r.date>=t).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
+  const fu=sortTasks(open.filter(x=>x.delegTo&&x.followUp&&x.followUp<=t).concat(outDue));
   const doneToday=S.history.filter(h=>ymd(new Date(h.at))===t).length;
   const p1=open.filter(x=>priOf(x)==='P1').length;
   const sl=S.salah.log[t]||{};const sOk=PRAYERS.filter(p=>sl[p]==='ok'||sl[p]==='qaza').length,sMiss=PRAYERS.filter(p=>sl[p]==='miss').length;
   const cd=(S.checklist.log[t]||[]).filter(id=>S.checklist.items.some(i=>i.id===id)).length,cn=S.checklist.items.length;
-  const nr=rods[0],nrd=nr?diffDays(nr.date,t):null;
-  const pills=[['Overdue','clock',od.length,od.length?'red':'grn',"jump('secOd')"],['Due Today','cal',due.length,due.length?'amb':'grn',"jump('secDue')"],
-   ['Open P1','flag',p1,p1?'red':'grn',"taskFilter.pri='P1';taskFilter.status='open';go('tasks')"],['F/U Due','users',fu.length,fu.length?'amb':'grn',"go('deleg')"],
-   ['Done Today','check',doneToday,doneToday?'grn':'gry',"sumPeriod='today';go('summary')"],['Salah Today','moon',sOk+'/5',sMiss?'red':sOk===5?'grn':'amb',"go('salah')"],
-   ['Checklist','list',cd+'/'+cn,cd>=cn?'grn':'amb',"jump('aside')"]];
-  if(nr)pills.push(['Next ROD','road',nrd===0?'TODAY':'D-'+nrd,nrd<=1?'red':nrd<=3?'amb':'gry',"go('rod')"]);
-  const nd=new Date();
+  const SEC={od:['clock','Overdue',od,'red','Nil Overdue – Well Done.'],tmr:['cal','Due Tomorrow',tmr,'olv'],next:['road','Coming 7 Days',next,'olv'],nodate:['list','No Due Date',nodate,'gry'],fu:['users','Follow-Ups Due',fu,'amb']};
+  const sp=k=>`todaySec=todaySec==='${k}'?'':'${k}';render();setTimeout(()=>jump('secX'),30)`;
+  const pills=[['Due Today','cal',due.length,due.length?'amb':'grn',"todaySec='';render();jump('secDue')",''],
+   ['Overdue','clock',od.length,od.length?'red':'grn',sp('od'),'od'],['Tomorrow','cal',tmr.length,tmr.length?'olv':'gry',sp('tmr'),'tmr'],
+   ['Coming Days','road',next.length,'gry',sp('next'),'next'],['F/U Due','users',fu.length,fu.length?'amb':'grn',sp('fu'),'fu'],
+   ['No Date','list',nodate.length,'gry',sp('nodate'),'nodate'],
+   ['Open P1','flag',p1,p1?'red':'grn',"taskFilter.pri='P1';taskFilter.status='open';go('tasks')",''],
+   ['Done Today','check',doneToday,doneToday?'grn':'gry',"sumPeriod='today';go('summary')",''],['Salah Today','moon',sOk+'/5',sMiss?'red':sOk===5?'grn':'amb',"go('salah')",''],
+   ['Checklist','list',cd+'/'+cn,cd>=cn?'grn':'amb',"go('checklist')",'']];
+  const nd=new Date(),X=SEC[todaySec];
   return `<div class="dayhead"><div class="dnum">${pad(nd.getDate())}</div><div class="dmid"><div class="dname">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][nd.getDay()]}</div>
    <div class="dfull">${['January','February','March','April','May','June','July','August','September','October','November','December'][nd.getMonth()]} ${nd.getFullYear()}</div></div><div class="dtime"><b id="dayTime">${pad(nd.getHours())}${pad(nd.getMinutes())}</b><small id="daySec">:${pad(nd.getSeconds())}</small><span>HRS</span></div>
-  <div class="pills">${pills.map(x=>`<button class="pill ${x[3]}" onclick="${x[4]}"><i><svg viewBox="0 0 24 24">${ICO[x[1]]}</svg></i><span><b>${x[2]}</b><em>${x[0]}</em></span></button>`).join('')}</div></div>
-  ${secHead('secDue','cal','Due Today',due.length,due.length?'amb':'grn')}${listHTML(due)}
-  ${secHead('secTmr','cal','Due Tomorrow',tmr.length,'olv')}${listHTML(tmr)}
-  ${secHead('secOd','clock','Overdue',od.length,od.length?'red':'grn')}${listHTML(od,'Nil Overdue – Well Done.')}
-  ${fu.length?secHead('','users','Delegation Follow-Ups Due',fu.length,'amb')+listHTML(fu):''}
-  ${outDue.length?secHead('','users','Assigned By Me – Due / Follow-Up',outDue.length,outDue.some(isOverdue)?'red':'amb')+listHTML(outDue):''}
-  ${secHead('','road','Coming Days',next.length,'olv')}${listHTML(next)}
-  ${secHead('','list','No Due Date',nodate.length,'gry')}${listHTML(nodate)}
-  ${(()=>{const L=(S.doneLog||[]).filter(e=>ymd(new Date(e.at))===t).slice().reverse();return L.length?secHead('','check','Completed Today',L.length,'grn')+`<div class="donelist">${L.map(e=>`<div class="drow"><i>✓</i><span>${esc(e.title)}</span><small>${pad(new Date(e.at).getHours())}${pad(new Date(e.at).getMinutes())} hrs</small><button class="btn sm" onclick="undoDone(${e.at})">↺ Undo</button></div>`).join('')}</div>`:''})()}
-  <div style="margin-top:18px">${rodPanel(rods,t)}</div>`;
+  <div class="pills">${pills.map(x=>`<button class="pill ${x[3]} ${x[5]&&x[5]===todaySec?'act':''}" onclick="${x[4]}"><i><svg viewBox="0 0 24 24">${ICO[x[1]]}</svg></i><span><b>${x[2]}</b><em>${x[0]}</em></span></button>`).join('')}</div></div>
+  <div class="bigbars">${mbBar(t)}${rodBar(t)}</div>
+  ${X?`<div id="secX" class="secx">${secHead('',X[0],X[1],X[2].length,X[3]).replace('</div>',`<button class="secclose" onclick="todaySec='';render()">✕</button></div>`)}${listHTML(X[2],X[4])}</div>`:''}
+  ${secHead('secDue','cal','Due Today',due.length,due.length?'amb':'grn')}${listHTML(due,'Nil Due Today.')}
+  ${(()=>{const L=(S.doneLog||[]).filter(e=>ymd(new Date(e.at))===t).slice().reverse();return L.length?secHead('','check','Completed Today',L.length,'grn')+`<div class="donelist">${L.map(e=>`<div class="drow"><i>✓</i><span>${esc(e.title)}</span><small>${pad(new Date(e.at).getHours())}${pad(new Date(e.at).getMinutes())} hrs</small><button class="btn sm" onclick="undoDone(${e.at})">↺ Undo</button></div>`).join('')}</div>`:''})()}`;
 }
+function mbBar(t){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');const n=m?(m.subs||[]).length:0,dn=m?(m.subs||[]).filter(x=>x.done).length:0;
+  const dd=m&&m.due?diffDays(m.due,t):null,tone=dd===null?'gry':dd<0?'red':dd===0?'red':dd===1?'amb':'olv';
+  const when=dd===null?'Set Date':dd===0?'Today':dd===1?'Tomorrow':dd<0?'Overdue':'In '+dd+' Days';
+  return `<button class="bbar mb ${tone}" onclick="go('mb')"><i><svg viewBox="0 0 24 24">${ICO.file}</svg></i>
+   <div class="bb-t"><small>Morning Brief</small><b>${m&&m.due?DOW[parseD(m.due).getDay()]+' '+fmtD(m.due):'Not Scheduled'}</b><span>${m&&m.due&&m.time?fmtT(m.time)+' · ':''}${n} Point${n===1?'':'s'}${n?' · '+dn+' Covered':''}</span></div>
+   <em class="bb-c">${when}</em><span class="bb-go">›</span></button>`}
+function rodBar(t){const r=S.rods.filter(x=>x.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(!r)return `<button class="bbar rod gry" onclick="go('rod')"><i><svg viewBox="0 0 24 24">${ICO.road}</svg></i><div class="bb-t"><small>Road Open Day</small><b>No Upcoming ROD</b><span>Tap To Add</span></div><span class="bb-go">›</span></button>`;
+  const tk=S.tasks.filter(x=>x.rodId===r.id),dn=tk.filter(x=>x.status==='done').length,dd=diffDays(r.date,t),tone=dd<=1?'red':dd<=3?'amb':'olv';
+  return `<button class="bbar rod ${tone}" onclick="go('rod')"><i><svg viewBox="0 0 24 24">${ICO.road}</svg></i>
+   <div class="bb-t"><small>Next ROD</small><b>${DOW[parseD(r.date).getDay()]} ${fmtD(r.date)}</b><span>${tk.length} Task${tk.length===1?'':'s'} · ${dn} Done${(r.log||[]).length?' · Rescheduled':''}</span></div>
+   <em class="bb-c">${dd===0?'TODAY':'D-'+dd}</em><span class="bb-go">›</span></button>`}
 function rodPanel(rods,t){
   if(!rods.length)return `<div class="rodp empty"><div class="rodh"><i><svg viewBox="0 0 24 24">${ICO.road}</svg></i><div class="rt"><b>ROD</b><small>No Upcoming ROD</small></div><button class="btn pri sm" onclick="editROD()">＋ Add ROD</button></div></div>`;
   return rodCard(rods[0],t,rods.slice(1));
