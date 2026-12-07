@@ -186,6 +186,7 @@ th{background:var(--khaki)}
 .dtl.done{background:linear-gradient(160deg,#d3ecd4,#a9d3ab);color:#1e4d22}.dtl b{white-space:nowrap}.dtl b.ad{font-size:16px}.dtl.none{opacity:.55}.dtl.none b{font-size:15px}
 @keyframes blink{50%{opacity:.2}}
 @media (max-width:600px){.dtl{flex-basis:70px;width:70px}.dtl b.ad{font-size:13.5px}.dtl b{font-size:17px}.task .tt{font-size:16px}}
+.donelist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin-bottom:10px}.drow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line)}.drow:last-child{border:0}.drow i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#5fb064,#2e7d32);color:#fff;font-style:normal;font-size:12px;font-weight:800}.drow span{flex:1;color:#6b705f;text-decoration:line-through}.drow small{color:var(--mut)}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -387,7 +388,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08c';
+const APP_VER='2026-12-08d';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -491,15 +492,23 @@ function nextOcc(t){
 function recLabel(r){if(!r||r.type==='none')return'';if(r.type==='daily')return'Daily';
   if(r.type==='weekly')return'Weekly '+(r.dow||[]).map(d=>DOW[d]).join('/');if(r.type==='monthly')return'Monthly ('+(r.dom||'')+')';if(r.type==='days')return'Every '+r.n+' Days';return''}
 function completeTask(id){
-  const t=S.tasks.find(x=>x.id===id);if(!t)return;
-  S.history.push({title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at:Date.now(),onTime:!isOverdue(t)});
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;const at=Date.now(),snap=JSON.parse(JSON.stringify(t)),ids=S.tasks.map(x=>x.id);
+  completeCore(t,at);
+  const nw=S.tasks.filter(x=>!ids.includes(x.id)).map(x=>x.id);
+  S.doneLog=(S.doneLog||[]).filter(e=>at-e.at<3*864e5).slice(-30);S.doneLog.push({at,id,title:snap.title,snap,nw});save();render();
+  toastUndo('✔ Done: '+snap.title,`undoDone(${at})`);
+}
+function undoDone(at){const L=S.doneLog||[],i=L.findIndex(e=>e.at===at);if(i<0)return;const e=L[i];
+  S.tasks=S.tasks.filter(x=>!e.nw.includes(x.id));const k=S.tasks.findIndex(x=>x.id===e.id);if(k>=0)S.tasks[k]=e.snap;else S.tasks.push(e.snap);
+  if(e.nw.length){const n=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'&&x.id!==e.id);if(n)n.subs=(n.subs||[]).filter(s=>!e.snap.subs.some(o=>o.id===s.id))}
+  S.history=S.history.filter(h=>h.at!==at);L.splice(i,1);clearFired(e.id);save();render();toast('↺ Restored: '+e.title)}
+function completeCore(t,at){
+  S.history.push({title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at,onTime:!isOverdue(t)});
   if(t.kind==='mb'){const left=(t.subs||[]).filter(x=>!x.done);t.subs=(t.subs||[]).filter(x=>x.done);t.status='done';t.doneAt=Date.now();
-    const n=getMB();n.subs=left;toast('✔ Morning Brief done'+(left.length?' · '+left.length+' Point(s) Carried Forward':''));save();render();return}
+    const n=getMB();n.subs=left;return}
   if(t.rec&&t.rec.type!=='none'&&!t.rodId){
     const n=nextOcc(t);t.due=n;t.status='open';clearFired(t.id);(t.subs||[]).forEach(x=>x.done=false);
-    toast('✔ Done. Next due '+fmtD(n));
-  }else{t.status='done';t.doneAt=Date.now();toast('✔ Task completed')}
-  save();render();
+  }else{t.status='done';t.doneAt=at}
 }
 function reopenTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.status='open';t.doneAt=null;save();render()}
 function delTask(id){const t=S.tasks.find(x=>x.id===id);askYN('Delete "'+(t?t.title:'Task')+'"?',()=>{delTaskNow(id);closeModal()})}
@@ -583,6 +592,7 @@ function vToday(){
   ${outDue.length?secHead('','users','Assigned By Me – Due / Follow-Up',outDue.length,outDue.some(isOverdue)?'red':'amb')+listHTML(outDue):''}
   ${secHead('','road','Coming Days',next.length,'olv')}${listHTML(next)}
   ${secHead('','list','No Due Date',nodate.length,'gry')}${listHTML(nodate)}
+  ${(()=>{const L=(S.doneLog||[]).filter(e=>ymd(new Date(e.at))===t).slice().reverse();return L.length?secHead('','check','Completed Today',L.length,'grn')+`<div class="donelist">${L.map(e=>`<div class="drow"><i>✓</i><span>${esc(e.title)}</span><small>${pad(new Date(e.at).getHours())}${pad(new Date(e.at).getMinutes())} hrs</small><button class="btn sm" onclick="undoDone(${e.at})">↺ Undo</button></div>`).join('')}</div>`:''})()}
   <div style="margin-top:18px">${rodPanel(rods,t)}</div>`;
 }
 function rodPanel(rods,t){
@@ -778,7 +788,7 @@ function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){
 let lastDelHabit=null;
 function undoHabit(){if(!lastDelHabit)return;S.habits.splice(lastDelHabit.i,0,lastDelHabit.h);lastDelHabit=null;save();render();toast('Restored')}
 function delHabit(id){const i=S.habits.findIndex(h=>h.id===id);if(i<0)return;lastDelHabit={i,h:S.habits[i]};S.habits.splice(i,1);save();render();toast('Habit Deleted')}
-function toastUndo(msg,fn){const e=document.getElementById('toast');e.innerHTML=esc(msg)+` <button class="btn sm" style="margin-left:8px" onclick="${fn};this.parentNode.style.display='none'">Undo</button>`;e.style.display='block';clearTimeout(window._tu);window._tu=setTimeout(()=>e.style.display='none',6000)}
+function toastUndo(msg,fn){const e=document.getElementById('toast');e.innerHTML=esc(msg)+` <button class="btn sm" style="margin-left:8px" onclick="${fn};this.parentNode.style.display='none'">Undo</button>`;e.style.display='block';clearTimeout(window._tu);window._tu=setTimeout(()=>e.style.display='none',8000)}
 function streak(id){let n=0,d=today();if(!(S.habitLog[d]||{})[id])d=addDays(d,-1);while((S.habitLog[d]||{})[id]){n++;d=addDays(d,-1)}return n}
 
 /* ---------- summary ---------- */
