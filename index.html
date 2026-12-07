@@ -388,7 +388,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08d';
+const APP_VER='2026-12-08e';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -552,7 +552,7 @@ function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   ${subs.length?`<div class="vsubh"><span>Sub-Tasks</span><em>${sd}/${subs.length}</em></div><div class="spbar big"><i style="width:${Math.round(100*sd/subs.length)}%"></i></div>
    <div class="vsubs">${subs.map(x=>`<button class="vsub ${x.done?'d':''}" onclick="vTog('${t.id}','${x.id}')"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${esc(x.text)}</span></button>`).join('')}</div>`:''}
   ${t.notes?`<div class="vnotes">${esc(t.notes)}</div>`:''}
-  <div class="vbtns"><button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="openTask('${t.id}')">✎ Edit</button>
+  <div class="vbtns"><button class="btn red" style="margin-right:auto" onclick="delTask('${t.id}')">🗑 Delete</button><button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="openTask('${t.id}')">✎ Edit</button>
    <button class="btn ${done?'':'pri'}" onclick="closeModal();${done?`reopenTask('${t.id}')`:`completeTask('${t.id}')`}">${done?'↺ Reopen':'✔ Mark Done'}</button></div>`);
 }
 function vTog(tid,sid){const t=S.tasks.find(x=>x.id===tid);const s=(t.subs||[]).find(x=>x.id===sid);if(!s)return;s.done=!s.done;save();render();viewTask(tid)}
