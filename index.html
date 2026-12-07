@@ -204,6 +204,20 @@ th{background:var(--khaki)}
 .secx{background:linear-gradient(180deg,#fbf6e6,transparent 80px);border-radius:14px;padding:6px 6px 2px;margin-bottom:10px;border:1px dashed #e3c46a}
 .secclose{margin-left:8px;width:28px;height:28px;border-radius:50%;border:1px solid #c9cdb4;background:#fff;cursor:pointer;font-weight:700;color:#6b705f}
 @media (max-width:700px){.bigbars{grid-template-columns:1fr}}
+.mbhero{flex-wrap:wrap;cursor:default;margin-bottom:14px}.mbhero:hover{transform:none}
+.mbset{flex:1 1 100%;display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,211,77,.25)}
+.mbset label{display:flex;flex-direction:column;gap:4px;margin:0}.mbset label>span{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#e6d9a3}
+.mbset input{font-size:15px;font-weight:600;color:#1e2612;background:rgba(255,255,255,.94);border:1px solid rgba(255,211,77,.5);border-radius:10px}
+.mbpts{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;box-shadow:0 4px 14px -10px rgba(30,38,18,.5)}
+.vsub .mbn{margin-left:auto;font:700 12px 'Saira Semi Condensed',Arial;color:#9aa08f}
+.mbadd{display:flex;gap:8px;margin-top:10px}.mbadd input{flex:1;font-size:16px;padding:11px 12px;border:2px solid #d9d4bf;border-radius:12px}.mbadd input:focus{border-color:#c9a227;outline:0}
+.mbheld{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 16px;border-radius:14px;border:0;cursor:pointer;color:#fff;font:700 17px 'Saira Semi Condensed',Arial;background:linear-gradient(120deg,#2e7d32,#5fb064);box-shadow:0 8px 18px -10px #2e7d32}
+.mbheld b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25)}.mbheld small{margin-left:auto;font:600 12.5px 'Segoe UI',Arial;opacity:.9}
+.mbpast{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mbp{background:linear-gradient(180deg,#fff,#f8f6ee);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 10px -8px rgba(30,38,18,.5)}
+.mbph{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(120deg,#2c3a4a,#3e5a72);color:#ffd34d}.mbph b{font:700 15px 'Saira Semi Condensed',Arial}.mbph em{font-style:normal;font-size:12px;color:#e6d9a3}
+.mbpi{padding:6px 12px;font-size:13.5px;color:#4a5236;border-bottom:1px dashed var(--line)}.mbpi:last-child{border:0}
+@media (max-width:600px){.mbset{grid-template-columns:1fr}}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -405,7 +419,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08f';
+const APP_VER='2026-12-08g';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -923,20 +937,24 @@ function mbAside(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{s
   <div class="mbwhen">${dateField('mbDate',m.due,'mbSetDate(this.value)')}<input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div>
   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span></div>`).join('')}
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn pri" onclick="mbAdd()" style="white-space:nowrap">＋ Add</button></div>`}
-function vMB(){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:[],due:'',time:S.settings.mbTime||'08:00'};const subs=m.subs||[];
-  const dd=m.due?diffDays(m.due,today()):null,when=m.due?(dd===0?'Today':dd===1?'Tomorrow':DOW[parseD(m.due).getDay()]+' '+fmtD(m.due)):'Date Not Set';
+function vMB(){const t=today(),m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done')||{subs:[],due:'',time:S.settings.mbTime||'08:00'};const subs=m.subs||[],dn=subs.filter(x=>x.done).length;
+  const dd=m.due?diffDays(m.due,t):null,tone=dd===null?'gry':dd<=0?'red':dd===1?'amb':'olv';
+  const when=dd===null?'Set Date':dd===0?'Today':dd===1?'Tomorrow':dd<0?'Overdue':'In '+dd+' Days';
   const past=S.tasks.filter(x=>x.kind==='mb'&&x.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,5);
-  return `${pageHead('file','Morning Brief',`<span class="phb ${m.due&&dd<=0?'red':''}">${when}${m.due&&m.time?' · '+fmtT(m.time):''}</span>`)}
-  <div class="card">
-   <div class="grid2"><div><label>Next MB Date</label>${dateField('mbDate',m.due,'mbSetDate(this.value)')}</div><div><label>Time</label><input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></div></div>
+  return `<div class="bbar mb ${tone} mbhero">
+   <i><svg viewBox="0 0 24 24">${ICO.file}</svg></i>
+   <div class="bb-t"><small>Next Morning Brief</small><b>${m.due?DOW[parseD(m.due).getDay()]+' '+fmtD(m.due):'Not Scheduled'}</b><span>${m.due&&m.time?fmtT(m.time)+' · ':''}${subs.length} Point${subs.length===1?'':'s'} · ${dn} Covered</span></div>
+   <em class="bb-c">${when}</em>
+   <div class="mbset"><label><span>MB Date</span>${dateField('mbDate',m.due,'mbSetDate(this.value)')}</label><label><span>Time</span><input type="time" id="mbTime" value="${m.time||''}" onchange="mbSetTime(this.value)"></label></div>
   </div>
   ${secHead('','list','Points For Next MB',subs.length,'olv')}
-  <div class="card">
-   ${subs.map(x=>`<div class="cl-item ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}"><input type="checkbox" ${x.done?'checked':''} onchange="mbTog('${x.id}')"><span style="flex:1">${esc(x.text)}</span></div>`).join('')}
-   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mbnew" class="qa-big" placeholder="Add Point For MB" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()" style="white-space:nowrap"><b>＋</b> Add</button></div>
-   ${m.id&&m.due?`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" onclick="completeTask('${m.id}')">✔ MB Held – Carry Forward Pending</button></div>`:''}
+  <div class="mbpts">
+   ${subs.length?`<div class="spbar big"><i style="width:${Math.round(100*dn/subs.length)}%"></i></div>`:''}
+   <div class="vsubs">${subs.map((x,i)=>`<div class="vsub ${x.done?'d':''}" data-lp="mbDel('${x.id}')" data-lpn="${esc(x.text)}" onclick="mbTog('${x.id}')"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${esc(x.text)}</span><b class="mbn">${i+1}</b></div>`).join('')||'<div class="muted" style="padding:6px 2px">No Points Yet.</div>'}</div>
+   <div class="mbadd"><input id="mbnew" placeholder="Add Point For Next MB…" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()"><b>＋</b> Add</button></div>
+   ${m.id&&m.due?`<button class="mbheld" onclick="completeTask('${m.id}')"><b>✔</b> MB Held <small>Carry Forward Pending Points</small></button>`:''}
   </div>
-  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+past.map(p=>`<div class="card" data-lp="delTaskNow('${p.id}')" data-lpn="MB ${fmtD(p.due||ymd(new Date(p.doneAt)))}"><b>${fmtD(p.due||ymd(new Date(p.doneAt)))}</b>${(p.subs||[]).map(x=>`<div class="cl-item d"><span>✔</span><span>${esc(x.text)}</span></div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join(''):''}`}
+  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+`<div class="mbpast">${past.map(p=>`<div class="mbp" data-lp="delTaskNow('${p.id}')" data-lpn="MB ${fmtD(p.due||ymd(new Date(p.doneAt)))}"><div class="mbph"><b>${DOW[parseD(p.due||ymd(new Date(p.doneAt))).getDay()]} ${fmtD(p.due||ymd(new Date(p.doneAt)))}</b><em>${(p.subs||[]).length} Points</em></div>${(p.subs||[]).map(x=>`<div class="mbpi">✓ ${esc(x.text)}</div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join('')}</div>`:''}`}
 function mbAdd(){const v=val('mbnew').trim();if(!v)return;const m=getMB();m.subs=m.subs||[];m.subs.push({id:uid(),text:v,done:false});save();render();setTimeout(()=>{const e=document.getElementById('mbnew');if(e)e.focus()},30)}
 function mbTog(id){const m=getMB();const x=m.subs.find(y=>y.id===id);if(x)x.done=!x.done;save();render()}
 function mbDel(id){const m=getMB();m.subs=m.subs.filter(y=>y.id!==id);save();render()}
