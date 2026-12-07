@@ -218,6 +218,9 @@ th{background:var(--khaki)}
 .mbph{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(120deg,#2c3a4a,#3e5a72);color:#ffd34d}.mbph b{font:700 15px 'Saira Semi Condensed',Arial}.mbph em{font-style:normal;font-size:12px;color:#e6d9a3}
 .mbpi{padding:6px 12px;font-size:13.5px;color:#4a5236;border-bottom:1px dashed var(--line)}.mbpi:last-child{border:0}
 @media (max-width:600px){.mbset{grid-template-columns:1fr}}
+.nil{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#eef6ea,#f8f6ee);border:1px dashed #a9d3ab;font:600 15.5px 'Saira Semi Condensed',Arial;letter-spacing:.3px;color:#2e5a31}
+.nil i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#5fb064,#2e7d32);color:#fff;font-style:normal;font-size:13px;font-weight:800}
+.muted{font-size:13.5px!important;color:#565c4b}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -419,7 +422,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08g';
+const APP_VER='2026-12-08h';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -589,7 +592,7 @@ function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
 function vTog(tid,sid){const t=S.tasks.find(x=>x.id===tid);const s=(t.subs||[]).find(x=>x.id===sid);if(!s)return;s.done=!s.done;save();render();viewTask(tid)}
 const pageHead=(ic,title,right)=>`<div class="pagehead"><i><svg viewBox="0 0 24 24">${ICO[ic]}</svg></i><span>${title}</span>${right||''}</div>`;
 const secHead=(id,ic,title,n,tone)=>`<div class="sechead ${tone}"${id?` id="${id}"`:''}><i><svg viewBox="0 0 24 24">${ICO[ic]}</svg></i><span>${title}</span><b>${n}</b></div>`;
-const listHTML=(arr,empty)=>arr.length?arr.map(taskHTML).join(''):empty===false?'':`<div class="muted" style="padding:2px 4px 6px">${empty||'Nil'}</div>`;
+const listHTML=(arr,empty)=>arr.length?arr.map(taskHTML).join(''):empty===false?'':`<div class="nil"><i>✓</i>${empty||'Nil – All Clear'}</div>`;
 
 /* ---------- views ---------- */
 let todaySec='';
@@ -747,7 +750,7 @@ function vSuspense(){
   <table><tr><th>Ser</th><th>Ref Letter No</th><th>Subj / Task</th><th>Tasked by</th><th>Recd</th><th>Suspense</th><th>Status</th><th>Remarks</th></tr>
   ${arr.map((t,i)=>{const d=dueOf(t);const dl=d?diffDays(d,today()):null;
     const st=t.status==='done'?'<b style="color:var(--ok)">Replied / Done</b>':isOverdue(t)?'<b style="color:var(--p1)">OVERDUE</b>':dl===null?'Open':dl===0?'<b style="color:var(--p2)">Due today</b>':dl+' day(s) left';
-    return `<tr onclick="openTask('${t.id}')" style="cursor:pointer"><td>${i+1}</td><td>${esc(t.ref||'-')}</td><td>${esc(t.title)}</td><td>${esc(t.by||'')}</td><td>${t.created?fmtD(ymd(new Date(t.created))):''}</td><td>${d?fmtD(d)+(t.time?' '+fmtT(t.time):''):'-'}</td><td>${st}</td><td>${esc(t.delegTo?'Deleg: '+t.delegTo:'')}</td></tr>`}).join('')||'<tr><td colspan="8" class="muted">Nil</td></tr>'}
+    return `<tr onclick="openTask('${t.id}')" style="cursor:pointer"><td>${i+1}</td><td>${esc(t.ref||'-')}</td><td>${esc(t.title)}</td><td>${esc(t.by||'')}</td><td>${t.created?fmtD(ymd(new Date(t.created))):''}</td><td>${d?fmtD(d)+(t.time?' '+fmtT(t.time):''):'-'}</td><td>${st}</td><td>${esc(t.delegTo?'Deleg: '+t.delegTo:'')}</td></tr>`}).join('')||'<tr><td colspan="8"><div class="nil" style="margin:4px 0"><i>✓</i>Nil</div></td></tr>'}
   </table>`;
 }
 function vDeleg(){
@@ -758,7 +761,7 @@ function vDeleg(){
   <table><tr><th>Task</th><th>Delegated to</th><th>Tasked by</th><th>F/U date</th><th>Suspense</th><th></th></tr>
   ${open.map(t=>{const fu=t.followUp&&t.followUp<=today();return `<tr><td>${esc(t.title)}</td><td><b>${esc(t.delegTo)}</b></td><td>${esc(t.by||'')}</td>
    <td ${fu?'style="color:var(--p1);font-weight:700"':''}>${t.followUp?fmtD(t.followUp):'-'}</td><td>${dueOf(t)?fmtD(dueOf(t)):'-'}</td>
-   <td><button class="btn sm" onclick="followDone('${t.id}')">F/U +2d</button> <button class="btn sm pri" onclick="completeTask('${t.id}')">Done</button> <button class="btn sm" onclick="openTask('${t.id}')">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nil delegated</td></tr>'}
+   <td><button class="btn sm" onclick="followDone('${t.id}')">F/U +2d</button> <button class="btn sm pri" onclick="completeTask('${t.id}')">Done</button> <button class="btn sm" onclick="openTask('${t.id}')">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6"><div class="nil" style="margin:4px 0"><i>✓</i>Nil Delegated</div></td></tr>'}
   </table>
   ${done.length?`<h3>Completed delegations</h3>${listHTML(done.slice(-15))}`:''}`;
 }
@@ -868,7 +871,7 @@ function vSummary(){
   <table><tr><th>Tasked by</th><th>Completed</th><th>Still open</th></tr>
   ${S.taskers.map(x=>`<tr><td>${esc(x.name)}</td><td>${s.byT[x.name]||0}</td><td>${s.open.filter(o=>o.by===x.name).length}</td></tr>`).join('')}</table>
   <h3>Completed items</h3>
-  <table><tr><th>When</th><th>Task</th><th>By</th><th>On time</th></tr>${s.hist.slice().reverse().map(h=>`<tr><td>${fmtD(ymd(new Date(h.at)))} ${pad(new Date(h.at).getHours())}${pad(new Date(h.at).getMinutes())}</td><td>${esc(h.title)}</td><td>${esc(h.by||'')}</td><td>${h.onTime?'✔':'✖'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nil</td></tr>'}</table>`;
+  <table><tr><th>When</th><th>Task</th><th>By</th><th>On time</th></tr>${s.hist.slice().reverse().map(h=>`<tr><td>${fmtD(ymd(new Date(h.at)))} ${pad(new Date(h.at).getHours())}${pad(new Date(h.at).getMinutes())}</td><td>${esc(h.title)}</td><td>${esc(h.by||'')}</td><td>${h.onTime?'✔':'✖'}</td></tr>`).join('')||'<tr><td colspan="4"><div class="nil" style="margin:4px 0"><i>✓</i>Nil</div></td></tr>'}</table>`;
 }
 function copyTxt(id){const el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast('Copied')}
 
@@ -954,7 +957,7 @@ function vMB(){const t=today(),m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done
    <div class="mbadd"><input id="mbnew" placeholder="Add Point For Next MB…" onkeydown="if(event.key==='Enter')mbAdd()"><button class="btn gold" onclick="mbAdd()"><b>＋</b> Add</button></div>
    ${m.id&&m.due?`<button class="mbheld" onclick="completeTask('${m.id}')"><b>✔</b> MB Held <small>Carry Forward Pending Points</small></button>`:''}
   </div>
-  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+`<div class="mbpast">${past.map(p=>`<div class="mbp" data-lp="delTaskNow('${p.id}')" data-lpn="MB ${fmtD(p.due||ymd(new Date(p.doneAt)))}"><div class="mbph"><b>${DOW[parseD(p.due||ymd(new Date(p.doneAt))).getDay()]} ${fmtD(p.due||ymd(new Date(p.doneAt)))}</b><em>${(p.subs||[]).length} Points</em></div>${(p.subs||[]).map(x=>`<div class="mbpi">✓ ${esc(x.text)}</div>`).join('')||'<div class="muted">Nil</div>'}</div>`).join('')}</div>`:''}`}
+  ${past.length?secHead('','check','Previous MBs',past.length,'gry')+`<div class="mbpast">${past.map(p=>`<div class="mbp" data-lp="delTaskNow('${p.id}')" data-lpn="MB ${fmtD(p.due||ymd(new Date(p.doneAt)))}"><div class="mbph"><b>${DOW[parseD(p.due||ymd(new Date(p.doneAt))).getDay()]} ${fmtD(p.due||ymd(new Date(p.doneAt)))}</b><em>${(p.subs||[]).length} Points</em></div>${(p.subs||[]).map(x=>`<div class="mbpi">✓ ${esc(x.text)}</div>`).join('')||'<div class="nil" style="margin:8px"><i>✓</i>Nil</div>'}</div>`).join('')}</div>`:''}`}
 function mbAdd(){const v=val('mbnew').trim();if(!v)return;const m=getMB();m.subs=m.subs||[];m.subs.push({id:uid(),text:v,done:false});save();render();setTimeout(()=>{const e=document.getElementById('mbnew');if(e)e.focus()},30)}
 function mbTog(id){const m=getMB();const x=m.subs.find(y=>y.id===id);if(x)x.done=!x.done;save();render()}
 function mbDel(id){const m=getMB();m.subs=m.subs.filter(y=>y.id!==id);save();render()}
