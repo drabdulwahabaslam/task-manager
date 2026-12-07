@@ -86,6 +86,7 @@ th{background:var(--khaki)}
 .mbwhen{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}.mbwhen .dfield input[type=text]{flex:1;min-width:0}
 .sidehead b.mbnow{background:#b3261e;color:#fff}
 .pagehead .phb{flex:0 0 auto;font-size:15px;letter-spacing:0}.phb{margin-left:auto;background:#ffd34d;color:#1e2612;border-radius:16px;padding:5px 14px;font:700 15px 'Saira Semi Condensed',Arial;white-space:nowrap;flex:0 0 auto}.phb.red{background:#b3261e;color:#fff}
+.chips button.xc{position:relative;padding-right:26px}.chips .cx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;background:rgba(30,38,18,.12);color:#7a2a20}.chips .cx:hover{background:#b3261e;color:#fff}.chips button.on .cx{background:rgba(255,255,255,.25);color:#fff}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -282,7 +283,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-07a';
+const APP_VER='2026-12-07b';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -834,12 +835,12 @@ function openTask(id,preset){
 }
 function fDraw(){
   if(!F)return;const pri=F.pri||(F.OUT?'P2':F.by?taskerPri(F.by):'P3'),t=today();
-  const names=F.OUT?[...new Set(S.tasks.filter(x=>x.kind==='out'&&x.delegTo).map(x=>x.delegTo).concat(F.to?[F.to]:[]))]:S.taskers.map(x=>x.name).concat(F.by&&!S.taskers.some(x=>x.name===F.by)?[F.by]:[]);
+  const hid=S.settings.hidePeople||[],names=F.OUT?[...new Set(S.tasks.filter(x=>x.kind==='out'&&x.delegTo&&!hid.includes(x.delegTo)).map(x=>x.delegTo).concat(F.to?[F.to]:[]))]:S.taskers.map(x=>x.name).concat(F.by&&!S.taskers.some(x=>x.name===F.by)?[F.by]:[]);
   const cur=F.OUT?F.to:F.by;
-  document.getElementById('fBy').innerHTML=names.map(n=>`<button class="${cur===n?'on':''}" data-n="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}</button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
+  document.getElementById('fBy').innerHTML=names.map(n=>`<button class="xc ${cur===n?'on':''}" data-n="${esc(n)}" onclick="fBy(this.dataset.n)">${esc(n)}<i class="cx" title="Delete" onclick="event.stopPropagation();fDelBy(this.parentNode.dataset.n)">✕</i></button>`).join('')+`<button class="other" onclick="fShowOther()">＋ ${F.OUT?'Person':'Other'}</button>`;
   document.getElementById('fPri').innerHTML=['P1','P2','P3','P4'].map(p=>`<button class="${pri===p?'on '+p:''}" onclick="F.pri='${p}';F.priTouched=true;fDraw()">${p}</button>`).join('');
   const cust=(S.settings.recDays||[]).slice();if(F.rec.startsWith('d:')&&!cust.includes(+F.rec.slice(2)))cust.push(+F.rec.slice(2));
-  document.getElementById('fRec').innerHTML=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].concat(cust.map(n=>['d:'+n,'Every '+n+' Days'])).map(([v,l])=>`<button class="${F.rec===v?'on':''}" onclick="F.rec=F.rec==='${v}'?'none':'${v}';fDraw()">${l}</button>`).join('')+`<button class="other" onclick="fShowRec()">＋ Other</button>`;
+  document.getElementById('fRec').innerHTML=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].concat(cust.map(n=>['d:'+n,'Every '+n+' Days'])).map(([v,l])=>`<button class="${v.startsWith('d:')?'xc ':''}${F.rec===v?'on':''}" onclick="F.rec=F.rec==='${v}'?'none':'${v}';fDraw()">${l}${v.startsWith('d:')?`<i class="cx" title="Delete" onclick="event.stopPropagation();fDelRec(${v.slice(2)})">✕</i>`:''}</button>`).join('')+`<button class="other" onclick="fShowRec()">＋ Other</button>`;
   document.getElementById('fRecX').innerHTML=F.rec==='weekly'?`<label>Repeat On</label><div class="chips">${DOW.map((d,i)=>`<button class="${F.dow.includes(i)?'on':''}" onclick="fTog(F.dow,${i})">${d}</button>`).join('')}</div>`
     :F.rec==='monthly'?`<label>Day Of Month</label><input type="number" min="1" max="31" id="f_dom" value="${F.dom||''}" style="width:110px" onchange="F.dom=this.value">`:'';
   const rods=S.rods.filter(r=>r.date>=addDays(t,-7)||r.id===F.rod).sort((a,b)=>a.date<b.date?-1:1);
@@ -853,11 +854,18 @@ function fShowRec(){document.getElementById('fRecOther').style.display='flex';do
 function fAddRec(){const n=Math.round(+val('fRecN'));if(!(n>=2&&n<=365)){toast('Enter Days (2–365)');return}
   S.settings.recDays=S.settings.recDays||[];if(!S.settings.recDays.includes(n)){S.settings.recDays.push(n);S.settings.recDays.sort((a,b)=>a-b);save()}
   F.rec='d:'+n;document.getElementById('fRecN').value='';document.getElementById('fRecOther').style.display='none';fDraw()}
+let lastDel=null;
+function fDelBy(n){if(F.OUT){S.settings.hidePeople=S.settings.hidePeople||[];S.settings.hidePeople.push(n);if(F.to===n)F.to='';lastDel={t:'p',n}}
+  else{const i=S.taskers.findIndex(x=>x.name===n);if(i>=0){lastDel={t:'k',i,v:S.taskers[i]};S.taskers.splice(i,1)}if(F.by===n)F.by=''}
+  save();fDraw();toastUndo('"'+n+'" Deleted','undoDel()')}
+function fDelRec(n){S.settings.recDays=(S.settings.recDays||[]).filter(x=>x!==n);if(F.rec==='d:'+n)F.rec='none';lastDel={t:'r',n};save();fDraw();toastUndo('Every '+n+' Days Deleted','undoDel()')}
+function undoDel(){const d=lastDel;if(!d)return;if(d.t==='k')S.taskers.splice(d.i,0,d.v);if(d.t==='p')S.settings.hidePeople=(S.settings.hidePeople||[]).filter(x=>x!==d.n);if(d.t==='r'){S.settings.recDays=(S.settings.recDays||[]).concat(d.n).sort((a,b)=>a-b)}
+  lastDel=null;save();if(F)fDraw();render()}
 function fTog(arr,v){const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);fDraw()}
 function fBy(n){if(F.OUT)F.to=F.to===n?'':n;else{F.by=F.by===n?'':n;if(!F.priTouched)F.pri=''}fDraw()}
 function fShowOther(){document.getElementById('fOtherRow').style.display='flex';document.getElementById('fOther').focus()}
 function fAddOther(){const n=val('fOther').trim();if(!n)return;
-  if(F.OUT)F.to=n;else{let t=S.taskers.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!t){t={name:n,pri:'P2'};S.taskers.push(t);save();toast('"'+n+'" Added To Tasked By List')}F.by=t.name;if(!F.priTouched)F.pri=''}
+  if(F.OUT){F.to=n;S.settings.hidePeople=(S.settings.hidePeople||[]).filter(x=>x!==n)}else{let t=S.taskers.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!t){t={name:n,pri:'P2'};S.taskers.push(t);save();toast('"'+n+'" Added To Tasked By List')}F.by=t.name;if(!F.priTouched)F.pri=''}
   document.getElementById('fOther').value='';document.getElementById('fOtherRow').style.display='none';fDraw()}
 function parseQuick(s){
   const out={title:'',by:'',pri:'',due:'',time:'',ref:'',rec:'none'};const words=[];const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
