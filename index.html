@@ -161,6 +161,31 @@ th{background:var(--khaki)}
 .vbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 @media (max-width:600px){.vgrid{grid-template-columns:1fr}.task .tt{font-size:15.5px}}
 .rodtasks{margin-top:8px}.rodtasks .task{margin-bottom:7px}
+.task{position:relative;background:linear-gradient(180deg,#ffffff,#fbfaf4);border:1px solid #e7e2d1;border-left:0;border-radius:14px;padding:13px 12px 13px 18px;box-shadow:0 1px 0 #fff inset,0 3px 10px -6px rgba(30,38,18,.35),0 1px 2px rgba(30,38,18,.06);overflow:hidden}
+.task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--acc2,#9aa08f),var(--acc,#6b705f))}
+.task.P1{--acc:#b3261e;--acc2:#ef7a6f}.task.P2{--acc:#c86a12;--acc2:#f6b25e}.task.P3{--acc:#2f6fa5;--acc2:#7cb4e3}.task.P4{--acc:#6b705f;--acc2:#b4b8a8}
+.task:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(30,38,18,.55),0 0 0 1px rgba(201,162,39,.35)}
+.task.overdue{background:linear-gradient(90deg,#fff3f1,#fff 55%)}
+.task .tt{font:700 17px/1.3 'Saira Semi Condensed','Segoe UI',Arial,sans-serif;letter-spacing:.2px;color:#1e2612;margin-bottom:7px}
+.task .chk{width:30px;height:30px;flex:0 0 30px;border:2px solid var(--acc2);background:radial-gradient(circle at 35% 30%,#fff,#f4f1e6);box-shadow:0 2px 4px -2px rgba(0,0,0,.25)}
+.task .chk:hover{background:#e9f5ea;border-color:var(--ok)}
+.task.done .chk{background:linear-gradient(145deg,#5fb064,#2e7d32)}
+.mp{display:inline-flex;align-items:center;gap:4px;height:22px;border-radius:7px;background:linear-gradient(145deg,var(--acc2),var(--acc))!important;box-shadow:0 2px 5px -2px var(--acc)}
+.mp svg,.mc svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}.mp svg{fill:rgba(255,255,255,.35)}
+.mc{gap:5px;height:22px;border-radius:7px;border:1px solid rgba(30,38,18,.08)}
+.mc.by{background:linear-gradient(180deg,#f3f5ea,#e6eadb)}
+.sp{margin-top:9px}.spbar{height:7px;background:#ece8da;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}.spbar i{background:linear-gradient(90deg,#c9a227,#5fb064 60%,#2e7d32)}
+.dtl{flex:0 0 86px;width:86px;align-self:stretch;margin:-5px -4px -5px 4px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;cursor:pointer;text-align:center;line-height:1.05;
+ background:linear-gradient(160deg,#f5f3ea,#e8e4d4);color:#4a5236;border:1px solid rgba(30,38,18,.07)}
+.dtl small{font:700 10.5px 'Saira Semi Condensed',Arial;letter-spacing:.8px;text-transform:uppercase;opacity:.85}
+.dtl b{font:700 21px 'Saira Semi Condensed',Arial;letter-spacing:.5px;margin-top:2px}.dtl em{font-style:normal;font-size:9px;letter-spacing:1px;opacity:.75}
+.dtl.tdy{background:linear-gradient(160deg,#ffe8a8,#f6c548);color:#4a3600;box-shadow:0 4px 10px -6px #c29a2a}
+.dtl.tmr{background:linear-gradient(160deg,#56663b,#2f3a1f);color:#ffd34d}
+.dtl.od{background:linear-gradient(160deg,#ef7a6f,#b3261e);color:#fff;box-shadow:0 4px 12px -6px #b3261e}
+.dtl.od small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:middle;animation:blink 1.2s infinite}
+.dtl.done{background:linear-gradient(160deg,#d3ecd4,#a9d3ab);color:#1e4d22}.dtl b{white-space:nowrap}.dtl b.ad{font-size:16px}.dtl.none{opacity:.55}.dtl.none b{font-size:15px}
+@keyframes blink{50%{opacity:.2}}
+@media (max-width:600px){.dtl{flex-basis:70px;width:70px}.dtl b.ad{font-size:13.5px}.dtl b{font-size:17px}.task .tt{font-size:16px}}
 .hchips{display:flex;flex-wrap:wrap;gap:8px}.hchips button{min-height:40px;padding:6px 16px;border-radius:22px;border:1px solid #c9cdb4;background:linear-gradient(180deg,#fff,#f3efe3);font:600 14px 'Saira Semi Condensed',Arial;color:var(--olive);cursor:pointer;box-shadow:0 1px 2px rgba(30,38,18,.1)}.hchips button.on{background:linear-gradient(180deg,#56663b,#2f3a1f);color:#fff;border-color:#2c351e}
 .hname{border:1px solid transparent;background:transparent;font-weight:600;padding:4px 6px}.hname:hover,.hname:focus{border-color:#c9cdb4;background:#fff}
 .cl-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}
@@ -362,7 +387,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08b';
+const APP_VER='2026-12-08c';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -484,6 +509,10 @@ function taskerPri(name){const t=S.taskers.find(x=>x.name.toLowerCase()===String
 
 /* ---------- task card ---------- */
 function dueText(t){const d=dueOf(t);if(!d)return'';const dd=diffDays(d,today());return (dd===0?'Today':dd===1?'Tomorrow':dd===-1?'Yesterday':fmtD(d))+(t.time?' · '+fmtT(t.time):'')}
+function dtile(t,od){const d=dueOf(t);if(!d)return `<div class="dtl none" onclick="viewTask('${t.id}')"><small>No</small><b>Date</b></div>`;
+  const dd=diffDays(d,today()),top=dd===0?'Today':dd===1?'Tomorrow':dd===-1?'Yesterday':DOW[parseD(d).getDay()]+' '+parseD(d).getDate();
+  const tone=t.status==='done'?'done':od?'od':dd===0?'tdy':dd===1?'tmr':'later';
+  return `<div class="dtl ${tone}" onclick="viewTask('${t.id}')"><small>${od?'Overdue':top}</small><b class="${t.time?'':'ad'}">${t.time?fmtT(t.time).replace(/ ?hrs/i,''):od?top:dd===0||dd===1?'All Day':fmtD(d).slice(3)}</b>${t.time?'<em>HRS</em>':''}</div>`}
 function taskHTML(t){
   const od=isOverdue(t),r=rodOf(t),dt=dueText(t),subs=t.subs||[],sd=subs.filter(x=>x.done).length,done=t.status==='done';
   return `<div class="task ${priOf(t)} ${done?'done':''} ${od?'overdue':''}" data-lp="delTaskNow('${t.id}')" data-lpn="${esc(t.title)}">
@@ -491,17 +520,16 @@ function taskHTML(t){
    <div class="body" onclick="viewTask('${t.id}')">
      <div class="tt">${esc(t.title)}</div>
      <div class="meta">
-       <span class="mp ${priOf(t)}">${priOf(t)}</span>
-       ${t.by&&t.kind!=='out'&&t.kind!=='mb'?`<span class="mc by">${esc(t.by)}</span>`:''}
+       <span class="mp ${priOf(t)}"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>${priOf(t)}</span>
+       ${t.by&&t.kind!=='out'&&t.kind!=='mb'?`<span class="mc by"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>${esc(t.by)}</span>`:''}
        ${t.kind==='out'?`<span class="mc dl">To: ${esc(t.delegTo)}</span>`:''}
-       ${dt?`<span class="md ${od?'od':''}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${od?'Overdue · ':''}${dt}</span>`:''}
        ${r?`<span class="mc rod">${esc(/^ROD/i.test(r.name)?r.name:'ROD '+r.name)} · ${Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset}</span>`:''}
        ${t.delegTo&&t.kind!=='out'?`<span class="mc dl">→ ${esc(t.delegTo)}</span>`:''}
        ${recLabel(t.rec)?`<span class="mr">↻ ${recLabel(t.rec)}</span>`:''}
      </div>
      ${subs.length?`<div class="sp"><span class="spbar"><i style="width:${Math.round(100*sd/subs.length)}%"></i></span><em>${sd}/${subs.length} Sub-Tasks</em></div>`:''}
    </div>
-   <span class="chev" onclick="viewTask('${t.id}')">›</span></div>`;
+   ${dtile(t,od)}</div>`;
 }
 function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const od=isOverdue(t),r=rodOf(t),dt=dueText(t),subs=t.subs||[],sd=subs.filter(x=>x.done).length,done=t.status==='done';
