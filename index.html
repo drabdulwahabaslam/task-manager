@@ -509,6 +509,7 @@ th{background:var(--khaki)}
 .smnums button:active,.smclk:active{transform:scale(.97)}.smnums button.on{background:rgba(255,211,77,.22);border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d}
 .smnums button::after{content:"›";float:right;margin-top:-30px;color:#e6d9a3;font:700 20px Arial}
 .smclk{cursor:pointer}.smsec{margin-bottom:16px}.smsec .hsec{align-items:center}
+.smsb{display:flex;gap:6px}.smhint{font:600 12px "Saira Semi Condensed",Arial;color:#8a8f7c;margin:-2px 2px 8px}
 </style>
 </head>
 <body>
@@ -541,7 +542,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zc';
+const APP_VER='2026-12-08zd';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -656,7 +657,7 @@ function undoDone(at){const L=S.doneLog||[],i=L.findIndex(e=>e.at===at);if(i<0)r
   if(e.nw.length){const n=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'&&x.id!==e.id);if(n)n.subs=(n.subs||[]).filter(s=>!e.snap.subs.some(o=>o.id===s.id))}
   S.history=S.history.filter(h=>h.at!==at);L.splice(i,1);clearFired(e.id);save();render();toast('↺ Restored: '+e.title)}
 function completeCore(t,at){
-  S.history.push({title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at,onTime:!isOverdue(t)});
+  S.history.push({id:t.id,title:t.title,by:t.by,pri:priOf(t),ref:t.ref,due:dueOf(t),at,onTime:!isOverdue(t)});
   if(t.kind==='mb'){const left=(t.subs||[]).filter(x=>!x.done);t.subs=(t.subs||[]).filter(x=>x.done);t.status='done';t.doneAt=Date.now();
     const n=getMB();n.subs=left;return}
   if(t.rec&&t.rec.type!=='none'&&!t.rodId){
@@ -1015,7 +1016,10 @@ function summaryText(){
   return L.join('\n');
 }
 let sumSec='';
-function smHist(hs){return `<div class="ckl">${hs.slice().reverse().map(h=>{const d=new Date(h.at);return `<div class="ckc d smit"><i></i><span>${esc(h.title)}${h.by?`<small>${esc(h.by)}</small>`:''}</span><div class="smw"><b>${fmtD(ymd(d))}</b><small>${pad(d.getHours())}${pad(d.getMinutes())} hrs</small><em class="${h.onTime?'ok':'late'}">${h.onTime?'On Time':'Late'}</em></div></div>`}).join('')||'<div class="nil"><i>✓</i>Nil Completed</div>'}</div>`}
+function delHistNow(at){const h=S.history.find(x=>x.at===at);S.history=S.history.filter(x=>x.at!==at);if(h)S.tasks=S.tasks.filter(t=>!(t.status==='done'&&(h.id?t.id===h.id:t.title===h.title)));save();render();toast('Completed Item Deleted')}
+function delHistAll(k){const s=summaryData(),hs=s.hist.filter(h=>k==='done'||h.onTime);if(!hs.length)return;
+  askYN('Delete All '+hs.length+' Completed Item'+(hs.length>1?'s':'')+' ('+(sumPeriod==='today'?'Today':'Last 7 Days')+')?',()=>{const ats=hs.map(h=>h.at);hs.forEach(h=>{S.tasks=S.tasks.filter(t=>!(t.status==='done'&&(h.id?t.id===h.id:t.title===h.title)))});S.history=S.history.filter(h=>!ats.includes(h.at));save();render();toast('Completed Items Deleted')})}
+function smHist(hs){return `<div class="ckl">${hs.slice().reverse().map(h=>{const d=new Date(h.at);return `<div class="ckc d smit" data-lp="delHistNow(${h.at})" data-lpn="${esc(h.title)}"><i></i><span>${esc(h.title)}${h.by?`<small>${esc(h.by)}</small>`:''}</span><div class="smw"><b>${fmtD(ymd(d))}</b><small>${pad(d.getHours())}${pad(d.getMinutes())} hrs</small><em class="${h.onTime?'ok':'late'}">${h.onTime?'On Time':'Late'}</em></div></div>`}).join('')||'<div class="nil"><i>✓</i>Nil Completed</div>'}</div>`}
 function vSummary(){
   const s=summaryData(),dn=s.hist.length,ot=dn?Math.round(100*s.onTime/dn):0,tot=dn+s.open.length,cp=tot?dn/tot:0;
   const ring=(f,col,sz)=>{const r=sz/2-7,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
@@ -1029,7 +1033,7 @@ function vSummary(){
     ${[['done',`<b>${dn}</b>`,'Completed'],['ontime',`<b>${s.onTime}<small> / ${ot}%</small></b>`,'On Time'],['open',`<b class="amb">${s.open.length}</b>`,'Still Open'],['od',`<b class="red">${s.od.length}</b>`,'Overdue']].map(([k,b,l])=>`<button class="${sumSec===k?'on':''}" onclick="sumSec=sumSec==='${k}'?'':'${k}';render();setTimeout(()=>jump('smSec'),30)">${b}<span>${l}</span></button>`).join('')}
    </div>
   </div>
-  ${sumSec?`<div id="smSec" class="smsec"><div class="hsec"><span>${{done:'Completed',ontime:'Completed On Time',open:'Still Open',od:'Overdue'}[sumSec]}</span><button class="btn sm" onclick="sumSec='';render()">✕ Close</button></div>${sumSec==='open'?listHTML(s.open,'Nil Open.'):sumSec==='od'?listHTML(s.od,'Nil Overdue.'):smHist(s.hist.filter(h=>sumSec==='done'||h.onTime))}</div>`:''}
+  ${sumSec?`<div id="smSec" class="smsec"><div class="hsec"><span>${{done:'Completed',ontime:'Completed On Time',open:'Still Open',od:'Overdue'}[sumSec]}</span><span class="smsb">${(sumSec==='done'||sumSec==='ontime')&&s.hist.length?`<button class="btn sm red" onclick="delHistAll('${sumSec}')">🗑 Delete All</button>`:''}<button class="btn sm" onclick="sumSec='';render()">✕ Close</button></span></div>${(sumSec==='done'||sumSec==='ontime')&&s.hist.length?'<div class="smhint">Long-Press An Item To Delete It</div>':''}${sumSec==='open'?listHTML(s.open,'Nil Open.'):sumSec==='od'?listHTML(s.od,'Nil Overdue.'):smHist(s.hist.filter(h=>sumSec==='done'||h.onTime))}</div>`:''}
   <div class="stiles">
    ${tile('<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',s.clPct+'%','Checklist','gold',s.clPct,'checklist')}
    ${tile('<path d="M5 12l5 5L20 7"/>',s.hPct+'%','Habits','grn',s.hPct,'habits')}
@@ -1038,8 +1042,7 @@ function vSummary(){
   </div>
   <div class="hsec"><span>By Tasking Authority</span><small><i class="dot ok"></i> Done <i class="dot qz"></i> Open</small></div>
   <div class="smcard">${tk.map(x=>`<div class="smtk"><span>${esc(x.n)}</span><div class="smst"><em class="d" style="width:${100*x.d/mx}%"></em><em class="o" style="width:${100*x.o/mx}%"></em></div><b><i class="g">${x.d}</i> / <i class="a">${x.o}</i></b></div>`).join('')||'<div class="nil">Nil</div>'}</div>
-  <div class="hsec"><span>Completed Items</span><small>${dn}</small></div>
-  ${smHist(s.hist)}`;
+`;
 }
 function copyTxt(id){const el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast('Copied')}
 
