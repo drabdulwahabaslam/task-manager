@@ -474,6 +474,16 @@ th{background:var(--khaki)}
 .dgd.red{background:linear-gradient(160deg,#fde7e4,#f8d3cf);border-color:#efb4ad}.dgd.red b{color:#b3261e}
 .dgd.amb{background:linear-gradient(160deg,#fff3cf,#ffe39a);border-color:#ecd07a}
 .dgb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.dgb .btn{flex:1 1 auto;min-height:38px;font-family:'Saira Semi Condensed',Arial;font-weight:700}
+
+.hhist{padding:0 0 12px;overflow:hidden;border:1px solid #d9d3bd}
+.hhist .hdays{padding:2px 10px 4px}
+.hhead{margin:0 0 0;padding:10px 12px;gap:10px;background:radial-gradient(circle at 90% 0%,rgba(255,211,77,.22),transparent 45%),linear-gradient(120deg,#1e2612,#3d4a2a 65%,#56663b);border-bottom:3px solid #c9a227}
+.hic{flex:0 0 38px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:800 20px 'Saira Semi Condensed',Arial;font-style:normal;color:#1e2612;background:linear-gradient(145deg,#ffe07a,#c9a227);box-shadow:0 3px 8px -3px #000}
+.hht{flex:1;min-width:0;display:flex;flex-direction:column}
+.hhead .hnm{color:#fff;font-size:18px;letter-spacing:.3px}
+.hht small{font:600 12.5px 'Saira Semi Condensed',Arial;color:#e6d9a3;margin-top:1px}
+.hhead b{background:#ffd34d;border:0;color:#1e2612;font:700 13px 'Saira Semi Condensed',Arial;padding:4px 10px;border-radius:12px;box-shadow:0 3px 8px -3px #000;white-space:nowrap}.hhead b em{font-style:normal;font-size:18px;font-weight:800}
+.hbar{height:5px;background:#e6e1d0;margin:0 0 10px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#5fb064 60%,#2e7d32)}
 </style>
 </head>
 <body>
@@ -505,7 +515,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08u';
+const APP_VER='2026-12-08v';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -911,7 +921,7 @@ function vHabitsPage(){
   <div class="row" style="margin:10px 0 18px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
   ${S.habits.length?`<div class="hsec"><span>Last 14 Days</span><small>Hold Name To Edit</small></div>
   ${S.habits.map(h=>{const c=days.filter(x=>(S.habitLog[x]||{})[h.id]).length;return `<div class="hhist">
-    <div class="hhead" data-lp="delHabit('${h.id}')" data-lpe="renHabit('${h.id}',v)" data-lpn="${esc(h.name)}"><span class="hnm">${esc(h.name)}</span><b>${c}/14</b></div>
+    <div class="hhead" data-lp="delHabit('${h.id}')" data-lpe="renHabit('${h.id}',v)" data-lpn="${esc(h.name)}"><i class="hic">${esc((h.name.trim()[0]||'H').toUpperCase())}</i><div class="hht"><span class="hnm">${esc(h.name)}</span><small>🔥 ${streak(h.id)} Day Streak · ${Math.round(100*c/14)}% Done</small></div><b><em>${c}</em>/14</b></div><div class="hbar"><i style="width:${Math.round(100*c/14)}%"></i></div>
     <div class="hdays">${days.map(x=>{const y=(S.habitLog[x]||{})[h.id],dd=parseD(x);return `<button class="hday ${y?'y':''} ${x===t?'tdy':''}" onclick="togHabit('${x}','${h.id}')"><small>${DOW[dd.getDay()].slice(0,2)}</small>${dd.getDate()}</button>`}).join('')}</div>
   </div>`}).join('')}`:''}`;
 }
