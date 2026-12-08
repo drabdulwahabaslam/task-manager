@@ -510,6 +510,27 @@ th{background:var(--khaki)}
 .smnums button::after{content:"›";float:right;margin-top:-30px;color:#e6d9a3;font:700 20px Arial}
 .smclk{cursor:pointer}.smsec{margin-bottom:16px}.smsec .hsec{align-items:center}
 .smsb{display:flex;gap:6px}.smhint{font:600 12px "Saira Semi Condensed",Arial;color:#8a8f7c;margin:-2px 2px 8px}
+
+#printArea{display:none}
+@media print{
+ @page{size:A4;margin:9mm 8mm}
+ body{background:#fff!important}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;font:9pt/1.25 Arial,'Segoe UI',sans-serif;color:#000}
+ .phead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:6px}.phead b{font:700 13pt 'Saira Semi Condensed',Arial;letter-spacing:.5px;text-transform:uppercase}.phead span{font-size:8pt}
+ #printArea h4{font:700 10pt 'Saira Semi Condensed',Arial;margin:8px 0 3px;page-break-after:avoid}#printArea h4 small{font-weight:400}
+ .ptbl{width:100%;border-collapse:collapse;margin-bottom:4px;table-layout:auto}
+ .ptbl th{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700;text-align:left;font-size:8pt}
+ .ptbl th,.ptbl td{border:.5pt solid #777;padding:2px 4px;vertical-align:top}
+ .ptbl tr{page-break-inside:avoid}.ptbl thead{display:table-header-group}
+ .ptbl td:first-child{white-space:nowrap}
+ .nw{white-space:nowrap}.ptbl td:last-child{white-space:nowrap}
+ .psub{font-size:7.5pt;color:#333;margin-top:1px}
+ .pgrid td,.pgrid th{text-align:center;padding:1px 2px}.pgrid td:first-child,.pgrid th:first-child{text-align:left}
+ .pnil{margin:5px 0;font-size:8.5pt}
+ .pcols{display:flex;gap:10px;align-items:flex-start}.pcols>*{flex:1}.pcols .ptbl{width:100%}
+ .pcl td:first-child{width:14px;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -517,10 +538,12 @@ th{background:var(--khaki)}
   <div class="brand"><div class="crest"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#b3261e" stroke="#1e2612" stroke-width="1.2"/></svg></div>
   <h1>TASK MANAGER</h1></div>
   <span class="sp"></span>
+  <button class="hbtn bkbtn" onclick="printView()" title="Print This Page">🖨<span class="hide-m"> Print</span></button>
   <button class="hbtn bkbtn" onclick="exportJSON()" title="Export backup file">💾<span> Backup Now</span></button>
   <button class="hbtn alertb" id="btnNotif" style="display:none" onclick="askNotif()">🔔<span class="hide-m"> Enable Alerts</span></button>
   <button class="hbtn qadd" onclick="openQuick()" title="Quick Add (press Q)"><span class="plus">＋</span><span>Quick Add</span> <kbd class="hide-m">Q</kbd></button>
 </header>
+<div id="printArea"></div>
 <div class="layout">
   <nav id="nav"></nav>
   <main id="main"></main>
@@ -542,7 +565,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zd';
+const APP_VER='2026-12-08ze';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -875,11 +898,9 @@ function vSuspense(){
    <div class="dgdates">${tile('Received',t.created?fmtD(ymd(new Date(t.created))):'')}${tile('Due Date',d?fmtD(d)+(t.time?' · '+fmtT(t.time):''):'',dn?'':sc==='red'?'red':sc==='amb'?'amb':'')}</div>
    <div class="dgb">${dn?`<button class="btn" onclick="reopenTask('${t.id}')">↺ Reopen</button>`:`${t.rodId?'':`<button class="btn" onclick="dueOpen('${t.id}')">📅 Extend Due Date</button>`}<button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn pri" onclick="completeTask('${t.id}')">✓ Done</button>`}</div>
   </div>`};
-  return `${pageHead('file','Suspense Register',`<span class="phb">${open.length} Open</span><button class="btn gold noprint" onclick="window.print()">🖨 Print</button>`)}
+  return `${pageHead('file','Suspense Register',`<span class="phb">${open.length} Open</span><button class="btn gold noprint" onclick="printView()">🖨 Print</button>`)}
   <div class="dgl noprint">${open.map(card).join('')||'<div class="nil"><i>✓</i>Nil Pending</div>'}</div>
-  ${done.length?`<h3 class="noprint">Replied / Done</h3><div class="dgl noprint">${done.slice(-15).reverse().map(card).join('')}</div>`:''}
-  <table class="printonly"><tr><th>Ser</th><th>Subj / Task</th><th>Tasked By</th><th>Recd</th><th>Due Date</th><th>Status</th><th>Remarks</th></tr>
-  ${arr.map((t,i)=>{const d=dueOf(t);return `<tr><td>${i+1}</td><td>${esc(t.title)}</td><td>${esc(t.by||'')}</td><td>${t.created?fmtD(ymd(new Date(t.created))):''}</td><td>${d?fmtD(d)+(t.time?' '+fmtT(t.time):''):'-'}</td><td>${t.status==='done'?'Replied / Done':stat(t)[1]}</td><td>${esc(t.delegTo?'Deleg: '+t.delegTo:'')}</td></tr>`}).join('')}</table>`;
+  ${done.length?`<h3 class="noprint">Replied / Done</h3><div class="dgl noprint">${done.slice(-15).reverse().map(card).join('')}</div>`:''}`;
 }
 function dueOpen(id){dgOpen(id,2)}
 function vDeleg(){
@@ -1302,6 +1323,38 @@ function dgDraw(){const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x
 function dgSave(){if(DG.ext){const x=S.tasks.find(y=>y.id===DG.id),due=DG.due,nf=DG.fu;if(x&&DG.fu){if(due)x.due=DG.fu;else x.followUp=DG.fu;clearFired(x.id);save()}dgClose();render();toast((due?'Due Date':'Chase Date')+' Extended To '+fmtD(nf||''));return}
   const v=(document.getElementById('dgNew').value.trim())||DG.to;if(!v){document.getElementById('dgNew').focus();toast('Pick Or Type A Name');return}
   const x=S.tasks.find(y=>y.id===DG.id);if(!x)return dgClose();x.delegTo=v;x.followUp=DG.fu||'';clearFired(x.id);save();const id=DG.id;dgClose();render();viewTask(id);toast('Delegated To '+v)}
+
+/* ---------- compact print (every page) ---------- */
+const PNAME={today:'Today',mb:'Morning Brief',tasks:'All Tasks',mine:'Assigned By Me',rod:'ROD',suspense:'Suspense Register',deleg:'Delegation Tracker',salah:'Salah Tracker',habits:'Habits',summary:'Summary',settings:'Taskers',checklist:'Daily Checklist'};
+function pTbl(title,cols,rows,cls){if(!rows.length)return title?`<div class="pnil"><b>${title}</b> – Nil</div>`:'';
+  return `${title?`<h4>${title} <small>(${rows.length})</small></h4>`:''}<table class="ptbl ${cls||''}"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function pSubs(t){const s=t.subs||[];return s.length?`<div class="psub">${s.map(x=>(x.done?'☑ ':'☐ ')+esc(x.text)).join(' · ')}</div>`:''}
+function pDue(t){const d=dueOf(t);return d?`<span class="nw">${fmtD(d)}</span>`+(t.time?' <span class="nw">'+fmtT(t.time)+'</span>':''):'–'}
+function pStat(t){if(t.status==='done')return 'Done';if(isOverdue(t))return '<b>Overdue</b>';const d=dueOf(t);if(!d)return 'Open';const n=diffDays(d,today());return n===0?'<b>Today</b>':n===1?'Tomorrow':n+' Days'}
+function pTaskRows(arr,out){return arr.map((t,i)=>[i+1,`<b>${esc(t.title)}</b>${pSubs(t)}${t.notes?`<div class="psub">${esc(t.notes)}</div>`:''}`,esc(out?t.delegTo||'':t.by||''),priOf(t),pDue(t),recLabel(t.rec)||'',out?'':esc(t.delegTo||''),pStat(t)])}
+const PTC=out=>['Ser','Task',out?'Assigned To':'Tasked By','Pri','Due','Repeat',out?'':'Delegated To','Status'];
+function printHTML(v){const t=today(),open=S.tasks.filter(x=>x.status!=='done'&&vis(x)&&x.kind!=='mb'),mine=open.filter(x=>x.kind!=='out'),outs=open.filter(x=>x.kind==='out');
+  const sec=(title,arr,out)=>pTbl(title,PTC(out),pTaskRows(sortTasks(arr),out));
+  if(v==='today'){const tm=addDays(t,1);return sec('Overdue',mine.filter(isOverdue))+sec('Due Today',mine.filter(x=>!isOverdue(x)&&dueOf(x)===t))+sec('Tomorrow',mine.filter(x=>dueOf(x)===tm))+sec('Coming 7 Days',mine.filter(x=>{const d=dueOf(x);return d&&d>tm&&d<=addDays(t,7)}))+sec('No Date',mine.filter(x=>!dueOf(x)))+sec('Assigned By Me – Due / Chase',outs.filter(x=>isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t)),1)
+    +`<div class="pcols"><div>${printHTML('checklist')}</div><div>${pSalahDay(t)}</div></div>`}
+  if(v==='tasks')return sec('Open Tasks',mine)+pTbl('Completed (Last 7 Days)',['Date','Task','Tasked By','On Time'],S.history.filter(h=>ymd(new Date(h.at))>=addDays(t,-6)).slice().reverse().map(h=>[fmtD(ymd(new Date(h.at))),esc(h.title),esc(h.by||''),h.onTime?'Yes':'Late']));
+  if(v==='mine')return sec('Assigned By Me – Open',outs,1);
+  if(v==='mb'){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');return m&&m.due?`<h4>Next Morning Brief – ${fmtD(m.due)}${m.time?' · '+fmtT(m.time):''}</h4>`+pTbl('',['Ser','Point','Covered'],(m.subs||[]).map((x,i)=>[i+1,esc(x.text),x.done?'☑':'☐'])):'<div class="pnil">Nil Morning Brief Scheduled</div>'}
+  if(v==='rod')return S.rods.filter(r=>r.date>=addDays(t,-1)).sort((a,b)=>a.date<b.date?-1:1).map(r=>{const ts=S.tasks.filter(x=>x.rodId===r.id);return pTbl(esc(r.name)+' – '+fmtD(r.date)+' (D'+(diffDays(r.date,t)>=0?'-'+diffDays(r.date,t):'+'+(-diffDays(r.date,t)))+')',['Ser','Task','Due','Status'],ts.sort((a,b)=>(a.rodOffset||0)-(b.rodOffset||0)).map((x,i)=>[i+1,`<b>${esc(x.title)}</b>${pSubs(x)}`,pDue(x),pStat(x)]))}).join('')||'<div class="pnil">Nil ROD</div>';
+  if(v==='suspense'){const a=sortTasks(S.tasks.filter(x=>x.kind!=='mb'&&x.kind!=='out'&&x.by&&x.by!=='Self'));return pTbl('',['Ser','Subj / Task','Tasked By','Recd','Due Date','Status','Remarks'],a.map((x,i)=>[i+1,`<b>${esc(x.title)}</b>`,esc(x.by),x.created?fmtD(ymd(new Date(x.created))):'',pDue(x),x.status==='done'?'Replied / Done':pStat(x),x.delegTo?'Deleg: '+esc(x.delegTo):'']))}
+  if(v==='deleg'){const a=S.tasks.filter(x=>x.delegTo&&x.status!=='done').sort((a,b)=>(a.followUp||'9')<(b.followUp||'9')?-1:1);return pTbl('',['Ser','Task','Delegated To','Tasked By','Chase Date','Due Date','Status'],a.map((x,i)=>[i+1,`<b>${esc(x.title)}</b>${pSubs(x)}`,esc(x.delegTo),esc(x.by||''),x.followUp?fmtD(x.followUp)+(x.followUp<=t?' ⚑':''):'–',pDue(x),pStat(x)]))}
+  if(v==='checklist'){const dn=S.checklist.log[t]||[];return pTbl('Daily Checklist – '+fmtD(t),['','Item'],S.checklist.items.map(i=>[dn.includes(i.id)?'☑':'☐',esc(i.text)]),'pcl')}
+  if(v==='salah'){const st=salahStats(),days=[];for(let i=29;i>=0;i--){const d=addDays(t,-i);if(d>=S.salah.start||S.salah.log[d])days.push(d)}const sym={ok:'✓',miss:'✗',qaza:'Q'};
+    return `<div class="pnil"><b>Qaza Outstanding: ${st.outstanding}</b> · Offered ${S.salah.qazaPaid||0} · ${PRAYERS.map(p=>p+' '+st.per[p].out).join(' · ')}</div>`+pTbl('Last 30 Days (✓ Prayed · ✗ Missed · Q Qaza)',['Date'].concat(PRAYERS),days.reverse().map(d=>{const l=S.salah.log[d]||{};return [fmtD(d)].concat(PRAYERS.map(p=>sym[l[p]]||'–'))}),'pgrid')}
+  if(v==='habits'){const days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));return pTbl('Habits – Last 14 Days',['Habit'].concat(days.map(d=>parseD(d).getDate()),['Done','Streak']),S.habits.map(h=>[esc(h.name)].concat(days.map(d=>(S.habitLog[d]||{})[h.id]?'✓':''),[days.filter(d=>(S.habitLog[d]||{})[h.id]).length+'/14',streak(h.id)])),'pgrid')}
+  if(v==='summary'){const s=summaryData();return `<div class="pnil"><b>${sumPeriod==='today'?'Today':'Last 7 Days'}:</b> Completed ${s.hist.length} (On Time ${s.onTime}) · Open ${s.open.length} · Overdue ${s.od.length} · Checklist ${s.clPct}% · Habits ${s.hPct}% · Salah Prayed ${s.sOk} / Missed ${s.sMiss}</div>`
+    +pTbl('By Tasking Authority',['Tasked By','Completed','Still Open'],S.taskers.map(x=>[esc(x.name),s.byT[x.name]||0,s.open.filter(o=>o.by===x.name).length]).filter(r=>r[1]||r[2]))
+    +pTbl('Completed Items',['Date / Time','Task','Tasked By','On Time'],s.hist.slice().reverse().map(h=>{const d=new Date(h.at);return [fmtD(ymd(d))+' '+pad(d.getHours())+pad(d.getMinutes()),esc(h.title),esc(h.by||''),h.onTime?'Yes':'Late']}))}
+  if(v==='settings')return pTbl('Taskers',['Tasked By','Default Pri'],S.taskers.map(x=>[esc(x.name),x.pri||'']));
+  return '';
+}
+function pSalahDay(t){const l=S.salah.log[t]||{},m={ok:'Prayed',miss:'Missed',qaza:'Qaza'};return pTbl('Salah – '+fmtD(t),['Salah','Status'],PRAYERS.map(p=>[p,m[l[p]]||'–']),'pcl')}
+function printView(){const n=new Date(),v=view;document.getElementById('printArea').innerHTML=`<div class="phead"><b>${PNAME[v]||'Task Manager'}</b><span>Printed ${fmtD(today())} ${pad(n.getHours())}${pad(n.getMinutes())} hrs</span></div>${printHTML(v)}`;window.print()}
 /* ---------- long-press delete with Yes / No ---------- */
 const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
 let ynFn=null,lpT=null,lpXY=null,lpEat=0;
