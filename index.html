@@ -514,7 +514,7 @@ th{background:var(--khaki)}
 #printArea{display:none}
 @media print{
  @page{size:A4;margin:9mm 8mm}
- body{background:#fff!important}
+ html,body{height:auto!important;overflow:visible!important;background:#fff!important}
  body>*:not(#printArea){display:none!important}
  #printArea{display:block!important;font:9pt/1.25 Arial,'Segoe UI',sans-serif;color:#000}
  .phead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:6px}.phead b{font:700 13pt 'Saira Semi Condensed',Arial;letter-spacing:.5px;text-transform:uppercase}.phead span{font-size:8pt}
@@ -590,7 +590,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zh';
+const APP_VER='2026-12-08zj';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1360,8 +1360,8 @@ function pTbl(title,cols,rows,cls){if(!rows.length)return title?`<div class="pni
 function pSubs(t){const s=t.subs||[];return s.length?`<div class="psub">${s.map(x=>(x.done?'☑ ':'☐ ')+esc(x.text)).join(' · ')}</div>`:''}
 function pDue(t){const d=dueOf(t);return d?`<span class="nw">${fmtD(d)}</span>`+(t.time?' <span class="nw">'+fmtT(t.time)+'</span>':''):'–'}
 function pStat(t){if(t.status==='done')return 'Done';if(isOverdue(t))return '<b>Overdue</b>';const d=dueOf(t);if(!d)return 'Open';const n=diffDays(d,today());return n===0?'<b>Today</b>':n===1?'Tomorrow':n+' Days'}
-function pTaskRows(arr,out){return arr.map((t,i)=>[i+1,`<b>${esc(t.title)}</b>${pSubs(t)}${t.notes?`<div class="psub">${esc(t.notes)}</div>`:''}`,esc(out?t.delegTo||'':t.by||''),priOf(t),pDue(t),recLabel(t.rec)||'',out?'':esc(t.delegTo||''),pStat(t)])}
-const PTC=out=>['Ser','Task',out?'Assigned To':'Tasked By','Pri','Due','Repeat',out?'':'Delegated To','Status'];
+function pTaskRows(arr,out){return arr.map((t,i)=>[i+1,`<b>${esc(t.title)}</b>${pSubs(t)}${t.notes?`<div class="psub">${esc(t.notes)}</div>`:''}`,esc(out?t.delegTo||'':t.by||''),priOf(t),pDue(t),recLabel(t.rec)||''].concat(out?[]:[esc(t.delegTo||'')],[pStat(t)]))}
+const PTC=out=>['Ser','Task',out?'Assigned To':'Tasked By','Pri','Due','Repeat'].concat(out?[]:['Delegated To'],['Status']);
 function printHTML(v){const t=today(),open=S.tasks.filter(x=>x.status!=='done'&&vis(x)&&x.kind!=='mb'),mine=open.filter(x=>x.kind!=='out'),outs=open.filter(x=>x.kind==='out');
   const sec=(title,arr,out)=>pTbl(title,PTC(out),pTaskRows(sortTasks(arr),out));
   if(v==='today'){const tm=addDays(t,1);return sec('Overdue',mine.filter(isOverdue))+sec('Due Today',mine.filter(x=>!isOverdue(x)&&dueOf(x)===t))+sec('Tomorrow',mine.filter(x=>dueOf(x)===tm))+sec('Coming 7 Days',mine.filter(x=>{const d=dueOf(x);return d&&d>tm&&d<=addDays(t,7)}))+sec('No Date',mine.filter(x=>!dueOf(x)))+sec('Assigned By Me – Due / Chase',outs.filter(x=>isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t)),1)
