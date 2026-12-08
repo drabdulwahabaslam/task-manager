@@ -492,7 +492,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08r';
+const APP_VER='2026-12-08s';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1255,14 +1255,16 @@ function navHTML(cls){const od=S.tasks.filter(isOverdue).length;
 function jump(id){if(id==='aside'&&getComputedStyle(document.getElementById('aside')).display==='none'){go('checklist');return}const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 function go(v){view=v;salahDay=null;window.scrollTo(0,0);render()}
 function renderAside(){document.getElementById('aside').innerHTML=asideHTML();if(view==='checklist')document.getElementById('main').innerHTML=asideHTML()}
+let rView=null;
 function render(){
   tick();
   document.getElementById('nav').innerHTML=navHTML();
   const mob=[['today','Today'],['mb','MB'],['tasks','Tasks'],['mine','Assigned'],['checklist','Checklist'],['rod','ROD'],['salah','Salah'],['habits','Habits'],['deleg','Deleg'],['suspense','Suspense'],['summary','Summary'],['settings','Settings']];
   document.getElementById('mobnav').innerHTML=mob.map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
   const m={today:vToday,tasks:()=>vTasks('in'),mine:()=>vTasks('out'),rod:vROD,suspense:vSuspense,deleg:vDeleg,mb:vMB,salah:vSalah,habits:vHabitsPage,summary:vSummary,settings:vSettings,checklist:asideHTML}[view]||vToday;
+  const same=view===rView,keep=same?[...document.querySelectorAll('#main .hdays,#scalWrap')].map(e=>e.scrollLeft):null;rView=view;
   document.getElementById('main').innerHTML=m();
-  const sw=document.getElementById('scalWrap');if(sw)sw.scrollLeft=sw.scrollWidth;document.querySelectorAll('.hdays').forEach(e=>e.scrollLeft=e.scrollWidth);
+  [...document.querySelectorAll('#main .hdays,#scalWrap')].forEach((e,i)=>{e.scrollLeft=(keep&&keep[i]!==undefined)?keep[i]:e.scrollWidth});
   document.getElementById('aside').innerHTML=asideHTML();
   const nb=document.getElementById('btnNotif');nb.style.display=('Notification' in window&&Notification.permission!=='granted')?'':'none';
 }
