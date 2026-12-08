@@ -424,7 +424,7 @@ th{background:var(--khaki)}
 .ckc.d span{color:#6b705f;text-decoration:line-through;text-decoration-color:rgba(46,125,50,.6)}
 .ckc:active{transform:scale(.985)}
 
-.hsec{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 4px;font:800 15px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#3d4a2a}.hsec b{color:#2e7d32;font-size:15px}.hsec small{font:600 12px 'Saira Semi Condensed',Arial;letter-spacing:.3px;text-transform:none;color:#8a8f7c}
+.hsec{gap:8px;display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 4px;font:800 15px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#3d4a2a}.hsec b{color:#2e7d32;font-size:15px}.hsec small{font:600 12px 'Saira Semi Condensed',Arial;letter-spacing:.3px;text-transform:none;color:#8a8f7c}
 .hcard .hstk{font:800 13px 'Saira Semi Condensed',Arial;padding:4px 10px;border-radius:12px;background:#eeeadc;color:#9aa08f;white-space:nowrap}
 .hcard .hstk.on{background:linear-gradient(145deg,#ffe07a,#c9a227);color:#4a3600;box-shadow:0 2px 6px -3px #8a6d12}
 .hhist{background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-radius:14px;padding:10px 10px 12px;margin-bottom:10px;box-shadow:0 3px 10px -6px rgba(30,38,18,.35)}
@@ -455,6 +455,10 @@ th{background:var(--khaki)}
 .slr i{width:12px;height:12px;border-radius:4px}.slr span{font:700 15px 'Saira Semi Condensed',Arial;color:#1e2612}.slr b{font:800 15px 'Saira Semi Condensed',Arial;color:#1e2612}
 .slbar{grid-column:2/4;height:6px;border-radius:4px;background:#eeeadc;overflow:hidden;margin-top:4px}.slbar em{display:block;height:100%;border-radius:4px}
 .slr small{grid-column:2/4;font:600 12px 'Saira Semi Condensed',Arial;color:#6b705f;margin-top:2px}
+
+.hhead{cursor:pointer;user-select:none;-webkit-user-select:none;padding:2px 2px 0}.hnm{flex:1;min-width:0;font:700 17px 'Saira Semi Condensed',Arial;color:#1e2612;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edVal{width:100%;margin-top:4px;font:600 16px 'Segoe UI',Arial}
+#lpc .ynbtns .btn{min-width:0;flex:1}
 </style>
 </head>
 <body>
@@ -480,11 +484,13 @@ th{background:var(--khaki)}
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <div id="qzp" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox qzbox"><div class="ynic">🕌</div><div class="qzq">Which Qaza Have You Offered?</div><div id="qzpBtns" class="qzgrid"></div><button class="btn" style="margin-top:12px;width:100%" onclick="document.getElementById('qzp').classList.remove('on')">Cancel</button></div></div>
+<div id="ed" class="yn" onclick="if(event.target===this)edAns(false)"><div class="ynbox"><div class="ynic">✏️</div><div id="edMsg" class="qzq">Edit</div><input id="edVal" onkeydown="if(event.key==='Enter')edAns(true)"><div class="ynbtns"><button class="btn" onclick="edAns(false)">Cancel</button><button class="btn gold" onclick="edAns(true)">Save</button></div></div></div>
+<div id="lpc" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox"><div class="ynic">⚙️</div><div id="lpcMsg" class="qzq"></div><div class="ynbtns"><button class="btn gold" onclick="lpcEdit()">✏️ Edit</button><button class="btn red" onclick="lpcDel()">🗑 Delete</button></div><button class="btn" style="margin-top:10px;width:100%" onclick="document.getElementById('lpc').classList.remove('on')">Cancel</button></div></div>
 <div id="yn" class="yn"><div class="ynbox"><div class="ynic">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08o';
+const APP_VER='2026-12-08p';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -883,11 +889,11 @@ function vHabitsPage(){
   return `${pageHead('check','Habits',`<span class="phb">${n}/${S.habits.length} Today</span>`)}
   <div class="hsec"><span>Today</span><b>${pct}%</b></div>
   <div class="prog ckprog"><i style="width:${pct}%"></i></div>
-  <div class="ckl">${S.habits.map(h=>{const st=streak(h.id);return `<div class="ckc hcard ${lg[h.id]?'d':''}" data-lp="delHabit('${h.id}')" data-lpn="${esc(h.name)}" onclick="togHabit('${t}','${h.id}')"><i></i><span>${esc(h.name)}</span><em class="hstk ${st?'on':''}" title="Streak">🔥 ${st}</em></div>`}).join('')||'<div class="nil">Nil Habits. Add One Below.</div>'}</div>
+  <div class="ckl">${S.habits.map(h=>{const st=streak(h.id);return `<div class="ckc hcard ${lg[h.id]?'d':''}" data-lp="delHabit('${h.id}')" data-lpe="renHabit('${h.id}',v)" data-lpn="${esc(h.name)}" onclick="togHabit('${t}','${h.id}')"><i></i><span>${esc(h.name)}</span><em class="hstk ${st?'on':''}" title="Streak">🔥 ${st}</em></div>`}).join('')||'<div class="nil">Nil Habits. Add One Below.</div>'}</div>
   <div class="row" style="margin:10px 0 18px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
-  ${S.habits.length?`<div class="hsec"><span>Last 14 Days</span><small>Tap A Day To Mark</small></div>
+  ${S.habits.length?`<div class="hsec"><span>Last 14 Days</span><small>Hold Name To Edit</small></div>
   ${S.habits.map(h=>{const c=days.filter(x=>(S.habitLog[x]||{})[h.id]).length;return `<div class="hhist">
-    <div class="hhead">${GRIP.replace('__CODE__',`delHabit('${h.id}')`).replace('__N__',esc(h.name))}<input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Tap To Rename"><b>${c}/14</b></div>
+    <div class="hhead" data-lp="delHabit('${h.id}')" data-lpe="renHabit('${h.id}',v)" data-lpn="${esc(h.name)}"><span class="hnm">${esc(h.name)}</span><b>${c}/14</b></div>
     <div class="hdays">${days.map(x=>{const y=(S.habitLog[x]||{})[h.id],dd=parseD(x);return `<button class="hday ${y?'y':''} ${x===t?'tdy':''}" onclick="togHabit('${x}','${h.id}')"><small>${DOW[dd.getDay()].slice(0,2)}</small>${dd.getDate()}</button>`}).join('')}</div>
   </div>`}).join('')}`:''}`;
 }
@@ -914,7 +920,7 @@ function salahAnalysis(st){
 }
 function togHabit(d,id){const l=S.habitLog[d]=S.habitLog[d]||{};l[id]=!l[id];save();render()}
 function addHabit(){const n=val('hnew').trim();if(!n){document.getElementById('hnew').focus();return}S.habits.push({id:uid(),name:n});save();render();toast('Habit Added')}
-function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){h.name=v;save();toast('Renamed')}else render()}
+function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){h.name=v;save();render();toast('Renamed')}else render()}
 let lastDelHabit=null;
 function undoHabit(){if(!lastDelHabit)return;S.habits.splice(lastDelHabit.i,0,lastDelHabit.h);lastDelHabit=null;save();render();toast('Restored')}
 function delHabit(id){const i=S.habits.findIndex(h=>h.id===id);if(i<0)return;lastDelHabit={i,h:S.habits[i]};S.habits.splice(i,1);save();render();toast('Habit Deleted')}
@@ -1209,12 +1215,19 @@ function askYN(msg,fn){ynFn=fn;document.getElementById('ynMsg').textContent=msg;
 function ynAns(y){document.getElementById('yn').classList.remove('on');const f=ynFn;ynFn=null;if(y&&f)f()}
 function lpFire(el){lpT=null;lpEat=Date.now();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
   el.classList.add('lpon');setTimeout(()=>el.classList.remove('lpon'),400);
-  const code=el.dataset.lp,n=el.dataset.lpn||'This Entry';askYN('Delete "'+n+'"?',()=>{try{Function('el',code)(el)}catch(e){console.error(e)}})}
+  const code=el.dataset.lp,n=el.dataset.lpn||'This Entry';
+  if(el.dataset.lpe){lpcEl=el;document.getElementById('lpcMsg').textContent=n;document.getElementById('lpc').classList.add('on');return}
+  askYN('Delete "'+n+'"?',()=>{try{Function('el',code)(el)}catch(e){console.error(e)}})}
+let lpcEl=null,edFn=null;
+function lpcDel(){document.getElementById('lpc').classList.remove('on');const el=lpcEl;if(el)askYN('Delete "'+(el.dataset.lpn||'This Entry')+'"?',()=>{try{Function('el',el.dataset.lp)(el)}catch(e){console.error(e)}})}
+function lpcEdit(){document.getElementById('lpc').classList.remove('on');const el=lpcEl;if(!el)return;askEdit('Edit Name',el.dataset.lpn||'',v=>{try{Function('v',el.dataset.lpe)(v)}catch(e){console.error(e)}})}
+function askEdit(msg,v,fn){edFn=fn;document.getElementById('edMsg').textContent=msg;const i=document.getElementById('edVal');i.value=v;document.getElementById('ed').classList.add('on');setTimeout(()=>{i.focus();i.select()},50)}
+function edAns(ok){document.getElementById('ed').classList.remove('on');const f=edFn;edFn=null;const v=document.getElementById('edVal').value.trim();if(ok&&f&&v)f(v)}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lp]');if(!el||e.button>0)return;
   if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);lpT=setTimeout(()=>lpFire(el),650)});
 ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT);lpT=null},true));
 document.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10){clearTimeout(lpT);lpT=null}});
-document.addEventListener('click',e=>{if(Date.now()-lpEat<700){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('click',e=>{if(Date.now()-lpEat<700&&!e.target.closest('.ynbox')){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('change',e=>{if(Date.now()-lpEat<700&&e.target.type==='checkbox'){e.target.checked=!e.target.checked;e.stopPropagation()}},true);
 document.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-lp]');if(!el||['INPUT','TEXTAREA'].includes(e.target.tagName))return;e.preventDefault();clearTimeout(lpT);lpFire(el)});
 /* ---------- modal / toast / util ---------- */
