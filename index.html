@@ -485,6 +485,7 @@ th{background:var(--khaki)}
 .hhead b{background:#ffd34d;border:0;color:#1e2612;font:700 13px 'Saira Semi Condensed',Arial;padding:4px 10px;border-radius:12px;box-shadow:0 3px 8px -3px #000;white-space:nowrap}.hhead b em{font-style:normal;font-size:18px;font-weight:800}
 .hbar{height:5px;background:#e6e1d0;margin:0 0 10px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#5fb064 60%,#2e7d32)}
 .dgbox{width:min(400px,92vw);text-align:left}.dgbox .ynic,.dgbox .qzq{text-align:center}.dglab{font:700 11px "Saira Semi Condensed",Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c;margin:12px 0 6px}
+.dgwho{text-align:center;font:700 15px "Saira Semi Condensed",Arial;color:#3d4a2a;background:#f3f1e7;border-radius:10px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -517,7 +518,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08w';
+const APP_VER='2026-12-08x';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -858,7 +859,7 @@ function vDeleg(){
    <div class="dgt" onclick="viewTask('${t.id}')">${esc(t.title)}</div>
    <div class="dgm"><span class="dgto">👤 ${esc(t.delegTo)}</span>${t.by?`<span class="mc by">${esc(t.by)}</span>`:''}${ch?'<span class="dgnow">Chase Today</span>':''}</div>
    <div class="dgdates">${dt('Chase Date',t.followUp,ch?'red':'')}${dt('Due Date',due,od?'red':due===t0?'amb':'')}</div>
-   <div class="dgb"><button class="btn" onclick="followDone('${t.id}')">📞 Chased · +2 Days</button><button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn pri" onclick="completeTask('${t.id}')">✓ Done</button></div>
+   <div class="dgb"><button class="btn" onclick="dgOpen('${t.id}',1)">📅 Extend Chase Date</button><button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn pri" onclick="completeTask('${t.id}')">✓ Done</button></div>
   </div>`}).join('')||'<div class="nil"><i>✓</i>Nil Delegated</div>'}</div>
   ${done.length?`<h3>Completed Delegations</h3>${listHTML(done.slice(-15))}`:''}`;
 }
@@ -1242,16 +1243,18 @@ function dfDisable(id,on){document.getElementById(id).disabled=on;document.getEl
 
 /* ---------- quick delegate box (from task pop-up) ---------- */
 let DG=null;
-function dgOpen(id){DG={id,to:'',fu:addDays(today(),1)};dgDraw();document.getElementById('dgp').classList.add('on')}
+function dgOpen(id,ext){const x=S.tasks.find(y=>y.id===id);DG={id,ext:!!ext,to:ext&&x?x.delegTo:'',fu:addDays(today(),ext?2:1)};document.querySelector('#dgp .qzq').textContent=ext?'Extend Chase Date':'Delegate To';document.querySelector('#dgp .ynic').textContent=ext?'📅':'👤';document.querySelector('#dgp .btn.gold').textContent=ext?'✓ Extend':'✓ Delegate';dgDraw();document.getElementById('dgp').classList.add('on')}
 function dgClose(){document.getElementById('dgp').classList.remove('on');DG=null}
 function dgDraw(){const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x.delegTo))].sort(),t=today();
   const fus=[['Tomorrow',addDays(t,1)],['+2 Days',addDays(t,2)],['+3 Days',addDays(t,3)]];
+  if(DG.ext){const x=S.tasks.find(y=>y.id===DG.id);document.getElementById('dgpBody').innerHTML=`<div class="dgwho">👤 ${esc(DG.to)} · Now ${x&&x.followUp?fmtD(x.followUp):'Not Set'}</div><div class="dglab">New Chase Date</div><div class="hchips">${fus.map(([l,d])=>`<button class="${DG.fu===d?'on':''}" onclick="DG.fu='${d}';dgDraw()">${l}</button>`).join('')}<input type="date" value="${DG.fu}" onchange="DG.fu=this.value;dgDraw()" style="width:auto;min-height:40px"></div>`;return}
   document.getElementById('dgpBody').innerHTML=`<div class="dglab">Person</div>
    <div class="hchips">${people.map(n=>`<button class="${DG.to===n?'on':''}" onclick="DG.to='${esc(n).replace(/'/g,"\\'")}';document.getElementById('dgNew').value='';dgDraw()">${esc(n)}</button>`).join('')}</div>
    <input id="dgNew" placeholder="${people.length?'Or Type New Name':'Type Name'}" value="${people.includes(DG.to)?'':esc(DG.to)}" oninput="DG.to=this.value.trim();document.querySelectorAll('#dgpBody .hchips:first-of-type button').forEach(b=>b.classList.remove('on'))" style="margin-top:8px;width:100%">
    <div class="dglab">Chase Date</div>
    <div class="hchips">${fus.map(([l,d])=>`<button class="${DG.fu===d?'on':''}" onclick="DG.fu='${d}';dgDraw()">${l}</button>`).join('')}<input type="date" value="${DG.fu}" onchange="DG.fu=this.value;dgDraw()" style="width:auto;min-height:40px"></div>`}
-function dgSave(){const v=(document.getElementById('dgNew').value.trim())||DG.to;if(!v){document.getElementById('dgNew').focus();toast('Pick Or Type A Name');return}
+function dgSave(){if(DG.ext){const x=S.tasks.find(y=>y.id===DG.id);if(x&&DG.fu){x.followUp=DG.fu;clearFired(x.id);save()}dgClose();render();toast('Chase Date Extended To '+fmtD(x.followUp));return}
+  const v=(document.getElementById('dgNew').value.trim())||DG.to;if(!v){document.getElementById('dgNew').focus();toast('Pick Or Type A Name');return}
   const x=S.tasks.find(y=>y.id===DG.id);if(!x)return dgClose();x.delegTo=v;x.followUp=DG.fu||'';clearFired(x.id);save();const id=DG.id;dgClose();render();viewTask(id);toast('Delegated To '+v)}
 /* ---------- long-press delete with Yes / No ---------- */
 const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
