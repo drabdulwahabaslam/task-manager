@@ -461,6 +461,19 @@ th{background:var(--khaki)}
 #lpc .ynbtns .btn{min-width:0;flex:1}
 #ynBox.ok{border-top-color:#2e7d32}
 .qzpb.nil0{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}.qzpb.nil0:active{transform:none}
+
+.dgl{display:grid;gap:10px}@media (min-width:1100px){.dgl{grid-template-columns:1fr 1fr}}
+.dgc{position:relative;background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-radius:14px;padding:12px 12px 12px 18px;box-shadow:0 3px 10px -6px rgba(30,38,18,.35);overflow:hidden}
+.dgc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#8a9a5b,#3d4a2a)}.dgc.chase::before{background:linear-gradient(180deg,#ef7a6f,#b3261e)}
+.dgt{font:700 17px/1.3 'Saira Semi Condensed',Arial;color:#1e2612;cursor:pointer}
+.dgm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.dgto{font:700 14px 'Saira Semi Condensed',Arial;color:#fff;background:linear-gradient(145deg,#56663b,#2f3a1f);border-radius:9px;padding:3px 10px}
+.dgnow{font:800 12px 'Saira Semi Condensed',Arial;color:#fff;background:#b3261e;border-radius:9px;padding:3px 9px;letter-spacing:.4px}
+.dgdates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dgd{border-radius:11px;padding:7px 10px;background:#f3f1e7;border:1px solid #e3dfcf}.dgd small{display:block;font:700 10.5px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c}.dgd b{font:800 17px 'Saira Semi Condensed',Arial;color:#1e2612}
+.dgd.red{background:linear-gradient(160deg,#fde7e4,#f8d3cf);border-color:#efb4ad}.dgd.red b{color:#b3261e}
+.dgd.amb{background:linear-gradient(160deg,#fff3cf,#ffe39a);border-color:#ecd07a}
+.dgb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.dgb .btn{flex:1 1 auto;min-height:38px;font-family:'Saira Semi Condensed',Arial;font-weight:700}
 </style>
 </head>
 <body>
@@ -492,7 +505,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08s';
+const APP_VER='2026-12-08t';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -825,17 +838,18 @@ function vSuspense(){
 }
 function vDeleg(){
   const arr=S.tasks.filter(t=>t.delegTo).sort((a,b)=>(a.followUp||'9')<(b.followUp||'9')?-1:1);
-  const open=arr.filter(t=>t.status!=='done'),done=arr.filter(t=>t.status==='done');
-  return `${pageHead('users','Delegation Tracker')}
-  <div class="muted" style="margin-bottom:8px">Open any task → fill "Delegated to" and "Follow-up date". You get an alert on the follow-up date.</div>
-  <table><tr><th>Task</th><th>Delegated to</th><th>Tasked by</th><th>F/U date</th><th>Suspense</th><th></th></tr>
-  ${open.map(t=>{const fu=t.followUp&&t.followUp<=today();return `<tr><td>${esc(t.title)}</td><td><b>${esc(t.delegTo)}</b></td><td>${esc(t.by||'')}</td>
-   <td ${fu?'style="color:var(--p1);font-weight:700"':''}>${t.followUp?fmtD(t.followUp):'-'}</td><td>${dueOf(t)?fmtD(dueOf(t)):'-'}</td>
-   <td><button class="btn sm" onclick="followDone('${t.id}')">F/U +2d</button> <button class="btn sm pri" onclick="completeTask('${t.id}')">Done</button> <button class="btn sm" onclick="openTask('${t.id}')">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6"><div class="nil" style="margin:4px 0"><i>✓</i>Nil Delegated</div></td></tr>'}
-  </table>
-  ${done.length?`<h3>Completed delegations</h3>${listHTML(done.slice(-15))}`:''}`;
+  const open=arr.filter(t=>t.status!=='done'),done=arr.filter(t=>t.status==='done'),t0=today();
+  const dt=(lab,d,cls)=>`<div class="dgd ${cls}"><small>${lab}</small><b>${d?fmtD(d):'Not Set'}</b></div>`;
+  return `${pageHead('users','Delegation Tracker',`<span class="phb">${open.length} Open</span>`)}
+  <div class="dgl">${open.map(t=>{const ch=t.followUp&&t.followUp<=t0,due=dueOf(t),od=due&&due<t0;return `<div class="dgc ${ch?'chase':''}" data-lp="delTaskNow('${t.id}')" data-lpn="${esc(t.title)}">
+   <div class="dgt" onclick="viewTask('${t.id}')">${esc(t.title)}</div>
+   <div class="dgm"><span class="dgto">👤 ${esc(t.delegTo)}</span>${t.by?`<span class="mc by">${esc(t.by)}</span>`:''}${ch?'<span class="dgnow">Chase Today</span>':''}</div>
+   <div class="dgdates">${dt('Chase Date',t.followUp,ch?'red':'')}${dt('Due Date',due,od?'red':due===t0?'amb':'')}</div>
+   <div class="dgb"><button class="btn" onclick="followDone('${t.id}')">📞 Chased · +2 Days</button><button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn pri" onclick="completeTask('${t.id}')">✓ Done</button></div>
+  </div>`}).join('')||'<div class="nil"><i>✓</i>Nil Delegated</div>'}</div>
+  ${done.length?`<h3>Completed Delegations</h3>${listHTML(done.slice(-15))}`:''}`;
 }
-function followDone(id){const t=S.tasks.find(x=>x.id===id);t.followUp=addDays(today(),2);clearFired(id);save();render();toast('Next follow-up '+fmtD(t.followUp))}
+function followDone(id){const t=S.tasks.find(x=>x.id===id);t.followUp=addDays(today(),2);clearFired(id);save();render();toast('Next Chase Date '+fmtD(t.followUp))}
 
 /* ---------- habits & salah ---------- */
 function salahStats(){
