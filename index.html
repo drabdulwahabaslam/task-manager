@@ -484,6 +484,7 @@ th{background:var(--khaki)}
 .hht small{font:600 12.5px 'Saira Semi Condensed',Arial;color:#e6d9a3;margin-top:1px}
 .hhead b{background:#ffd34d;border:0;color:#1e2612;font:700 13px 'Saira Semi Condensed',Arial;padding:4px 10px;border-radius:12px;box-shadow:0 3px 8px -3px #000;white-space:nowrap}.hhead b em{font-style:normal;font-size:18px;font-weight:800}
 .hbar{height:5px;background:#e6e1d0;margin:0 0 10px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#5fb064 60%,#2e7d32)}
+.dgbox{width:min(400px,92vw);text-align:left}.dgbox .ynic,.dgbox .qzq{text-align:center}.dglab{font:700 11px "Saira Semi Condensed",Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c;margin:12px 0 6px}
 </style>
 </head>
 <body>
@@ -511,11 +512,12 @@ th{background:var(--khaki)}
 <div id="qzp" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox qzbox"><div class="ynic">🕌</div><div class="qzq">Which Qaza Have You Offered?</div><div id="qzpBtns" class="qzgrid"></div><button class="btn" style="margin-top:12px;width:100%" onclick="document.getElementById('qzp').classList.remove('on')">Cancel</button></div></div>
 <div id="ed" class="yn" onclick="if(event.target===this)edAns(false)"><div class="ynbox"><div class="ynic">✏️</div><div id="edMsg" class="qzq">Edit</div><input id="edVal" onkeydown="if(event.key==='Enter')edAns(true)"><div class="ynbtns"><button class="btn" onclick="edAns(false)">Cancel</button><button class="btn gold" onclick="edAns(true)">Save</button></div></div></div>
 <div id="lpc" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox"><div class="ynic">⚙️</div><div id="lpcMsg" class="qzq"></div><div class="ynbtns"><button class="btn gold" onclick="lpcEdit()">✏️ Edit</button><button class="btn red" onclick="lpcDel()">🗑 Delete</button></div><button class="btn" style="margin-top:10px;width:100%" onclick="document.getElementById('lpc').classList.remove('on')">Cancel</button></div></div>
+<div id="dgp" class="yn" onclick="if(event.target===this)dgClose()"><div class="ynbox dgbox"><div class="ynic">👤</div><div class="qzq">Delegate To</div><div id="dgpBody"></div><div class="ynbtns"><button class="btn" onclick="dgClose()">Cancel</button><button class="btn gold" onclick="dgSave()">✓ Delegate</button></div></div></div>
 <div id="yn" class="yn"><div class="ynbox" id="ynBox"><div class="ynic" id="ynIc">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" id="ynYes" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08v';
+const APP_VER='2026-12-08w';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -674,7 +676,7 @@ function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   <div class="vgrid">
    ${row('Tasked By',t.kind==='out'?'':esc(t.by||''))}${row('Linked ROD',r?esc(r.name)+' · '+(Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset):'')}
    ${row('Repeat',recLabel(t.rec))}${row('Ref No',esc(t.ref||''))}
-   ${t.delegTo?row(t.kind==='out'?'Assigned To':'Delegated To','👤 '+esc(t.delegTo)):(done?'':`<div class="vrow"><span>Delegated To</span><b><button class="btn sm" onclick="openTask('${t.id}')">＋ Delegate</button></b></div>`)}
+   ${t.delegTo?row(t.kind==='out'?'Assigned To':'Delegated To','👤 '+esc(t.delegTo)):(done?'':`<div class="vrow"><span>Delegated To</span><b><button class="btn sm" onclick="dgOpen('${t.id}')">＋ Delegate</button></b></div>`)}
    ${row('Chase Date',t.followUp?fmtD(t.followUp)+(t.fuTime?' · '+fmtT(t.fuTime):''):'')}
   </div>
   ${subs.length?`<div class="vsubh"><span>Sub-Tasks</span><em>${sd}/${subs.length}</em></div><div class="spbar big"><i style="width:${Math.round(100*sd/subs.length)}%"></i></div>
@@ -1237,6 +1239,20 @@ function dfText(id){const t=document.getElementById(id+'_t'),v=parseDMY(t.value)
   const h=document.getElementById(id);h.value=v;t.value=toDMY(v);h.dispatchEvent(new Event('change'))}
 function dfSet(id,v,silent){const h=document.getElementById(id);if(!h)return;h.value=v;document.getElementById(id+'_t').value=toDMY(v);if(!silent)h.dispatchEvent(new Event('change'))}
 function dfDisable(id,on){document.getElementById(id).disabled=on;document.getElementById(id+'_t').disabled=on}
+
+/* ---------- quick delegate box (from task pop-up) ---------- */
+let DG=null;
+function dgOpen(id){DG={id,to:'',fu:addDays(today(),1)};dgDraw();document.getElementById('dgp').classList.add('on')}
+function dgClose(){document.getElementById('dgp').classList.remove('on');DG=null}
+function dgDraw(){const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x.delegTo))].sort(),t=today();
+  const fus=[['Tomorrow',addDays(t,1)],['+2 Days',addDays(t,2)],['+3 Days',addDays(t,3)]];
+  document.getElementById('dgpBody').innerHTML=`<div class="dglab">Person</div>
+   <div class="hchips">${people.map(n=>`<button class="${DG.to===n?'on':''}" onclick="DG.to='${esc(n).replace(/'/g,"\\'")}';document.getElementById('dgNew').value='';dgDraw()">${esc(n)}</button>`).join('')}</div>
+   <input id="dgNew" placeholder="${people.length?'Or Type New Name':'Type Name'}" value="${people.includes(DG.to)?'':esc(DG.to)}" oninput="DG.to=this.value.trim();document.querySelectorAll('#dgpBody .hchips:first-of-type button').forEach(b=>b.classList.remove('on'))" style="margin-top:8px;width:100%">
+   <div class="dglab">Chase Date</div>
+   <div class="hchips">${fus.map(([l,d])=>`<button class="${DG.fu===d?'on':''}" onclick="DG.fu='${d}';dgDraw()">${l}</button>`).join('')}<input type="date" value="${DG.fu}" onchange="DG.fu=this.value;dgDraw()" style="width:auto;min-height:40px"></div>`}
+function dgSave(){const v=(document.getElementById('dgNew').value.trim())||DG.to;if(!v){document.getElementById('dgNew').focus();toast('Pick Or Type A Name');return}
+  const x=S.tasks.find(y=>y.id===DG.id);if(!x)return dgClose();x.delegTo=v;x.followUp=DG.fu||'';clearFired(x.id);save();const id=DG.id;dgClose();render();viewTask(id);toast('Delegated To '+v)}
 /* ---------- long-press delete with Yes / No ---------- */
 const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
 let ynFn=null,lpT=null,lpXY=null,lpEat=0;
