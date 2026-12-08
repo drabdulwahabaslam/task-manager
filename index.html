@@ -459,6 +459,7 @@ th{background:var(--khaki)}
 .hhead{cursor:pointer;user-select:none;-webkit-user-select:none;padding:2px 2px 0}.hnm{flex:1;min-width:0;font:700 17px 'Saira Semi Condensed',Arial;color:#1e2612;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #edVal{width:100%;margin-top:4px;font:600 16px 'Segoe UI',Arial}
 #lpc .ynbtns .btn{min-width:0;flex:1}
+#ynBox.ok{border-top-color:#2e7d32}
 </style>
 </head>
 <body>
@@ -486,11 +487,11 @@ th{background:var(--khaki)}
 <div id="qzp" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox qzbox"><div class="ynic">🕌</div><div class="qzq">Which Qaza Have You Offered?</div><div id="qzpBtns" class="qzgrid"></div><button class="btn" style="margin-top:12px;width:100%" onclick="document.getElementById('qzp').classList.remove('on')">Cancel</button></div></div>
 <div id="ed" class="yn" onclick="if(event.target===this)edAns(false)"><div class="ynbox"><div class="ynic">✏️</div><div id="edMsg" class="qzq">Edit</div><input id="edVal" onkeydown="if(event.key==='Enter')edAns(true)"><div class="ynbtns"><button class="btn" onclick="edAns(false)">Cancel</button><button class="btn gold" onclick="edAns(true)">Save</button></div></div></div>
 <div id="lpc" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox"><div class="ynic">⚙️</div><div id="lpcMsg" class="qzq"></div><div class="ynbtns"><button class="btn gold" onclick="lpcEdit()">✏️ Edit</button><button class="btn red" onclick="lpcDel()">🗑 Delete</button></div><button class="btn" style="margin-top:10px;width:100%" onclick="document.getElementById('lpc').classList.remove('on')">Cancel</button></div></div>
-<div id="yn" class="yn"><div class="ynbox"><div class="ynic">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
+<div id="yn" class="yn"><div class="ynbox" id="ynBox"><div class="ynic" id="ynIc">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" id="ynYes" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08p';
+const APP_VER='2026-12-08q';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -900,7 +901,8 @@ function vHabitsPage(){
 function salahPick(x){salahDay=x;render();const h=document.querySelector('.shero');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),900)}}
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
 const PCOL={Fajr:'#3f6f9f',Zuhr:'#d9a520',Asr:'#d06a1f',Maghrib:'#b3261e',Isha:'#5b4a8a'};
-function qazaAsk(){const st=salahStats();document.getElementById('qzpBtns').innerHTML=PRAYERS.map(p=>`<button class="qzpb" style="--c:${PCOL[p]}" onclick="payQaza(1,'${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i><span>${p}</span><em>${st.per[p].out} Due</em></button>`).join('');document.getElementById('qzp').classList.add('on')}
+function qazaAsk(){const st=salahStats();document.getElementById('qzpBtns').innerHTML=PRAYERS.map(p=>`<button class="qzpb" style="--c:${PCOL[p]}" onclick="qazaConfirm('${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i><span>${p}</span><em>${st.per[p].out} Due</em></button>`).join('');document.getElementById('qzp').classList.add('on')}
+function qazaConfirm(p){document.getElementById('qzp').classList.remove('on');askYN('Have You Offered '+p+' Qaza?',()=>payQaza(1,p),{ic:'🕌',yes:'Yes, Offered',cls:'gold',ok:1})}
 function payQaza(n,p){const s=S.salah;s.qazaBy=s.qazaBy||{};s.qazaHist=s.qazaHist||[];
   if(n>0){s.qazaPaid=(s.qazaPaid||0)+1;if(p){s.qazaBy[p]=(s.qazaBy[p]||0)+1;s.qazaHist.push(p)}document.getElementById('qzp').classList.remove('on');save();render();toast(p?p+' Qaza Recorded':'Qaza Recorded')}
   else{if(!(s.qazaPaid>0))return;s.qazaPaid--;const q=s.qazaHist.pop();if(q&&s.qazaBy[q])s.qazaBy[q]--;save();render();toast('Last Qaza Removed')}}
@@ -1211,7 +1213,7 @@ function dfDisable(id,on){document.getElementById(id).disabled=on;document.getEl
 const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
 let ynFn=null,lpT=null,lpXY=null,lpEat=0;
 function fabToggle(on){const m=document.getElementById('fabMenu'),b=document.getElementById('fabBtn');on=on===undefined?!m.classList.contains('on'):on;m.classList.toggle('on',on);b.classList.toggle('on',on)}
-function askYN(msg,fn){ynFn=fn;document.getElementById('ynMsg').textContent=msg;document.getElementById('yn').classList.add('on')}
+function askYN(msg,fn,o){o=o||{};ynFn=fn;document.getElementById('ynMsg').textContent=msg;document.getElementById('ynIc').textContent=o.ic||'🗑';const y=document.getElementById('ynYes');y.textContent=o.yes||'Yes, Delete';y.className='btn '+(o.cls||'red');document.getElementById('ynBox').classList.toggle('ok',!!o.ok);document.getElementById('yn').classList.add('on')}
 function ynAns(y){document.getElementById('yn').classList.remove('on');const f=ynFn;ynFn=null;if(y&&f)f()}
 function lpFire(el){lpT=null;lpEat=Date.now();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
   el.classList.add('lpon');setTimeout(()=>el.classList.remove('lpon'),400);
