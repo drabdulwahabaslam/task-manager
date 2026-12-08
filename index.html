@@ -538,7 +538,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08z';
+const APP_VER='2026-12-08za';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -861,7 +861,7 @@ function addRODTasks(id,silent){
 }
 
 function vSuspense(){
-  const arr=sortTasks(S.tasks.filter(t=>t.ref||t.cat==='State / Return'||t.cat==='Report')),t0=today();
+  const arr=sortTasks(S.tasks.filter(t=>t.kind!=='mb'&&t.kind!=='out'&&(t.ref||t.cat==='State / Return'||t.cat==='Report'||(t.by&&t.by!=='Self')))),t0=today();
   const open=arr.filter(t=>t.status!=='done'),done=arr.filter(t=>t.status==='done');
   const tile=(lab,v,cls)=>`<div class="dgd ${cls||''}"><small>${lab}</small><b>${v||'Not Set'}</b></div>`;
   const stat=t=>{const d=dueOf(t),dl=d?diffDays(d,t0):null;return isOverdue(t)?['red','Overdue']:dl===null?['','Open']:dl===0?['amb','Due Today']:['grn',dl+' Day'+(dl>1?'s':'')+' Left']};
@@ -1176,6 +1176,7 @@ function openTask(id,preset){
    <div><label>Follow-Up Date</label>${dateField('f_fu',t.followUp||'')}</div>
    <div><label>Follow-Up Time</label><input type="time" id="f_fut" value="${t.fuTime||''}"></div>
   </div>
+  ${OUT?'':`<label>Ref Ltr No <span class="muted">(Optional)</span></label><input id="f_ref" value="${esc(t.ref||'')}" placeholder="e.g. 2301/Med/A/14">`}
   <label>Notes</label><textarea id="f_notes">${esc(t.notes||'')}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between">
    <div>${id?`<button class="btn red" onclick="delTask('${id}')">Delete</button>`:''}</div>
@@ -1253,7 +1254,8 @@ function saveTask(){
   const data={title,by,pri,due:F.rod?'':due,time,rodId:F.rod,rodOffset:F.rod?((old&&old.rodId===F.rod&&old.rodOffset)||0):0,
     rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom,n:recN},
     alerts:F.alerts.slice(),delegTo:F.OUT?F.to:val('f_dl').trim(),followUp:val('f_fu'),fuTime:val('f_fut'),notes:val('f_notes'),subs:readSubs(),kind:F.OUT?'out':''};
-  if(p&&p.ref)data.ref=p.ref;
+  if(!F.OUT&&document.getElementById('f_ref'))data.ref=val('f_ref').trim();
+  if(p&&p.ref&&!data.ref)data.ref=p.ref;
   if(old){Object.assign(old,data);clearFired(old.id)}
   else S.tasks.push(Object.assign({id:uid(),status:'open',created:Date.now(),cat:'Admin',ref:''},data));
   F=null;save();closeModal();render();toast(old?'Saved':'Added: '+title);
