@@ -436,6 +436,25 @@ th{background:var(--khaki)}
 .hday.y{background:linear-gradient(145deg,#5fb064,#2e7d32);border-color:#2e7d32;color:#fff}.hday.y small{color:#dff0dc}
 .hday.tdy{outline:2px solid #c9a227;outline-offset:1px}
 .hday:active,.hcard:active{transform:scale(.96)}
+
+.qzbox{width:min(380px,92vw)}.qzq{font:800 18px 'Saira Semi Condensed',Arial;margin-bottom:12px}
+.qzgrid{display:grid;grid-template-columns:1fr;gap:8px}
+.qzpb{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;border:1px solid #e7e2d1;border-left:6px solid var(--c);background:linear-gradient(180deg,#fff,#f8f5ea);font:700 17px 'Saira Semi Condensed',Arial;color:#1e2612;cursor:pointer;box-shadow:0 3px 8px -6px rgba(30,38,18,.5);text-align:left}
+.qzpb i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--c)}.qzpb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qzpb span{flex:1}.qzpb em{font:700 13px 'Saira Semi Condensed',Arial;font-style:normal;color:#6b705f;background:#eeeadc;border-radius:10px;padding:3px 9px}
+.qzpb:active{transform:scale(.97)}
+.sana{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;box-shadow:0 4px 12px -8px rgba(30,38,18,.5)}
+.sana-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.sana-h span{font:800 16px 'Saira Semi Condensed',Arial;letter-spacing:.5px;color:#1e2612}
+.sana-h b{font:800 13px 'Saira Semi Condensed',Arial;color:#fff;border-radius:12px;padding:4px 12px;white-space:nowrap}
+.sana-b{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pie{position:relative;width:150px;height:150px;flex:0 0 150px;margin:auto}.pie svg{width:150px;height:150px}
+.pie div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.pie b{font:800 30px/1 'Saira Semi Condensed',Arial;color:#1e2612}.pie span{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:.5px;text-transform:uppercase;color:#8a8f7c;margin-top:2px}
+.sleg{flex:1 1 220px;display:grid;gap:7px}
+.slr{display:grid;grid-template-columns:12px 1fr auto;column-gap:8px;align-items:center;padding:6px 8px;border-radius:10px}
+.slr.top{background:#fbf3dc;box-shadow:inset 0 0 0 1px #e3d6a8}
+.slr i{width:12px;height:12px;border-radius:4px}.slr span{font:700 15px 'Saira Semi Condensed',Arial;color:#1e2612}.slr b{font:800 15px 'Saira Semi Condensed',Arial;color:#1e2612}
+.slbar{grid-column:2/4;height:6px;border-radius:4px;background:#eeeadc;overflow:hidden;margin-top:4px}.slbar em{display:block;height:100%;border-radius:4px}
+.slr small{grid-column:2/4;font:600 12px 'Saira Semi Condensed',Arial;color:#6b705f;margin-top:2px}
 </style>
 </head>
 <body>
@@ -460,11 +479,12 @@ th{background:var(--khaki)}
 <button class="fab noprint" id="fabBtn" onclick="fabToggle()">＋</button>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
+<div id="qzp" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox qzbox"><div class="ynic">🕌</div><div class="qzq">Which Qaza Have You Offered?</div><div id="qzpBtns" class="qzgrid"></div><button class="btn" style="margin-top:12px;width:100%" onclick="document.getElementById('qzp').classList.remove('on')">Cancel</button></div></div>
 <div id="yn" class="yn"><div class="ynbox"><div class="ynic">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08n';
+const APP_VER='2026-12-08o';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -815,7 +835,10 @@ function salahStats(){
   for(const d in S.salah.log){const l=S.salah.log[d];PRAYERS.forEach(p=>{if(l[p]==='miss')miss++;else if(l[p]==='ok')ok++;else if(l[p]==='qaza')qz++})}
   for(let i=1;i<=7;i++){const d=addDays(t,-i);if(d<S.salah.start)break;const l=S.salah.log[d]||{};PRAYERS.forEach(p=>{if(!l[p])unlogged++})}
   const outstanding=Math.max(0,miss-(S.salah.qazaPaid||0));
-  return {miss,ok,qz,unlogged,outstanding};
+  const per={};PRAYERS.forEach(p=>per[p]={ok:0,miss:0,qz:0});
+  for(const d in S.salah.log){const l=S.salah.log[d];PRAYERS.forEach(p=>{const v=l[p];if(v==='ok')per[p].ok++;else if(v==='miss')per[p].miss++;else if(v==='qaza')per[p].qz++})}
+  const by=S.salah.qazaBy||{};PRAYERS.forEach(p=>{per[p].paid=by[p]||0;per[p].out=Math.max(0,per[p].miss-per[p].paid)});
+  return {miss,ok,qz,unlogged,outstanding,per};
 }
 let salahDay=null;
 function vSalah(){
@@ -844,8 +867,9 @@ function vSalah(){
   <div class="qcard">
    <div class="qring">${ring(qp,'#2e7d32',84)}<div><b>${Math.round(qp*100)}%</b><span>Cleared</span></div></div>
    <div class="qmid"><h3>Qaza Register</h3><div><b>${paid}</b> Offered · <b>${st.outstanding}</b> Outstanding</div></div>
-   <div class="qbtns"><button class="btn gold" onclick="payQaza(1)"><b>＋</b> Qaza Offered</button><button class="btn sm" onclick="payQaza(-1)">Undo</button></div>
+   <div class="qbtns"><button class="btn gold" onclick="qazaAsk()"><b>＋</b> Qaza Offered</button><button class="btn sm" onclick="payQaza(-1)">Undo</button></div>
   </div>
+  ${salahAnalysis(st)}
   <div class="scal">
    <div class="scal-h"><span>Last 14 Days</span><em><b class="ehint">Tap A Day To Edit</b><i class="dot ok"></i>Prayed <i class="dot miss"></i>Missed <i class="dot qz"></i>Qaza</em></div>
    <div id="scalWrap" style="overflow:auto"><table><tr><th></th>${days.map(x=>`<th class="${x===t?'tdy':''} ${x===d?'csel':''}" onclick="salahPick('${x}')"><small>${DOW[parseD(x).getDay()].slice(0,2)}</small>${parseD(x).getDate()}</th>`).join('')}</tr>
@@ -869,7 +893,25 @@ function vHabitsPage(){
 }
 function salahPick(x){salahDay=x;render();const h=document.querySelector('.shero');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),900)}}
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
-function payQaza(n){S.salah.qazaPaid=Math.max(0,(S.salah.qazaPaid||0)+n);save();render()}
+const PCOL={Fajr:'#3f6f9f',Zuhr:'#d9a520',Asr:'#d06a1f',Maghrib:'#b3261e',Isha:'#5b4a8a'};
+function qazaAsk(){const st=salahStats();document.getElementById('qzpBtns').innerHTML=PRAYERS.map(p=>`<button class="qzpb" style="--c:${PCOL[p]}" onclick="payQaza(1,'${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i><span>${p}</span><em>${st.per[p].out} Due</em></button>`).join('');document.getElementById('qzp').classList.add('on')}
+function payQaza(n,p){const s=S.salah;s.qazaBy=s.qazaBy||{};s.qazaHist=s.qazaHist||[];
+  if(n>0){s.qazaPaid=(s.qazaPaid||0)+1;if(p){s.qazaBy[p]=(s.qazaBy[p]||0)+1;s.qazaHist.push(p)}document.getElementById('qzp').classList.remove('on');save();render();toast(p?p+' Qaza Recorded':'Qaza Recorded')}
+  else{if(!(s.qazaPaid>0))return;s.qazaPaid--;const q=s.qazaHist.pop();if(q&&s.qazaBy[q])s.qazaBy[q]--;save();render();toast('Last Qaza Removed')}}
+function salahAnalysis(st){
+  const rows=PRAYERS.map(p=>{const x=st.per[p],lg=x.ok+x.miss+x.qz;return {p,bad:x.miss+x.qz,miss:x.miss,lg,rate:lg?Math.round(100*x.ok/lg):null,out:x.out}});
+  const tot=rows.reduce((a,r)=>a+r.bad,0);
+  const worst=tot?rows.slice().sort((a,b)=>b.bad-a.bad||(a.rate??101)-(b.rate??101))[0]:null;
+  const R=62,C=2*Math.PI*R;let off=0;
+  const segs=tot?rows.filter(r=>r.bad).map(r=>{const f=r.bad/tot,len=Math.max(0,C*f-(rows.filter(q=>q.bad).length>1?3:0));const el=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${PCOL[r.p]}" stroke-width="22" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;off+=C*f;return el}).join(''):'';
+  return `<div class="sana">
+   <div class="sana-h"><span>Which Salah Needs Effort</span>${worst?`<b style="background:${PCOL[worst.p]}">Focus: ${worst.p}</b>`:''}</div>
+   ${tot?`<div class="sana-b">
+    <div class="pie"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#eeeadc" stroke-width="22"/>${segs}</svg><div><b>${tot}</b><span>Not On Time</span></div></div>
+    <div class="sleg">${rows.map(r=>`<div class="slr ${worst&&r.p===worst.p?'top':''}"><i style="background:${PCOL[r.p]}"></i><span>${r.p}</span><b>${tot?Math.round(100*r.bad/tot):0}%</b><div class="slbar"><em style="width:${r.rate??0}%;background:${PCOL[r.p]}"></em></div><small>${r.rate===null?'Not Logged':r.rate+'% On Time'}${r.out?' · '+r.out+' Qaza Due':''}</small></div>`).join('')}</div>
+   </div>`:`<div class="nil">Nil Missed Salah Logged. Ma Sha Allah.</div>`}
+  </div>`;
+}
 function togHabit(d,id){const l=S.habitLog[d]=S.habitLog[d]||{};l[id]=!l[id];save();render()}
 function addHabit(){const n=val('hnew').trim();if(!n){document.getElementById('hnew').focus();return}S.habits.push({id:uid(),name:n});save();render();toast('Habit Added')}
 function renHabit(id,v){const h=S.habits.find(x=>x.id===id);v=v.trim();if(h&&v){h.name=v;save();toast('Renamed')}else render()}
