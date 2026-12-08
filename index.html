@@ -460,6 +460,7 @@ th{background:var(--khaki)}
 #edVal{width:100%;margin-top:4px;font:600 16px 'Segoe UI',Arial}
 #lpc .ynbtns .btn{min-width:0;flex:1}
 #ynBox.ok{border-top-color:#2e7d32}
+.qzpb.nil0{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}.qzpb.nil0:active{transform:none}
 </style>
 </head>
 <body>
@@ -491,7 +492,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08q';
+const APP_VER='2026-12-08r';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -844,8 +845,9 @@ function salahStats(){
   const outstanding=Math.max(0,miss-(S.salah.qazaPaid||0));
   const per={};PRAYERS.forEach(p=>per[p]={ok:0,miss:0,qz:0});
   for(const d in S.salah.log){const l=S.salah.log[d];PRAYERS.forEach(p=>{const v=l[p];if(v==='ok')per[p].ok++;else if(v==='miss')per[p].miss++;else if(v==='qaza')per[p].qz++})}
-  const by=S.salah.qazaBy||{};PRAYERS.forEach(p=>{per[p].paid=by[p]||0;per[p].out=Math.max(0,per[p].miss-per[p].paid)});
-  return {miss,ok,qz,unlogged,outstanding,per};
+  const by=S.salah.qazaBy||{};let attr=0,sumOut=0;PRAYERS.forEach(p=>{per[p].paid=by[p]||0;attr+=per[p].paid;per[p].out=Math.max(0,per[p].miss-per[p].paid);sumOut+=per[p].out});
+  const legacy=Math.max(0,(S.salah.qazaPaid||0)-attr);
+  return {miss,ok,qz,unlogged,outstanding:Math.max(0,sumOut-legacy),per};
 }
 let salahDay=null;
 function vSalah(){
@@ -901,9 +903,10 @@ function vHabitsPage(){
 function salahPick(x){salahDay=x;render();const h=document.querySelector('.shero');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),900)}}
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
 const PCOL={Fajr:'#3f6f9f',Zuhr:'#d9a520',Asr:'#d06a1f',Maghrib:'#b3261e',Isha:'#5b4a8a'};
-function qazaAsk(){const st=salahStats();document.getElementById('qzpBtns').innerHTML=PRAYERS.map(p=>`<button class="qzpb" style="--c:${PCOL[p]}" onclick="qazaConfirm('${p}')"><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i><span>${p}</span><em>${st.per[p].out} Due</em></button>`).join('');document.getElementById('qzp').classList.add('on')}
+function qazaAsk(){const st=salahStats();document.getElementById('qzpBtns').innerHTML=PRAYERS.map(p=>{const o=st.per[p].out;return `<button class="qzpb ${o?'':'nil0'}" style="--c:${PCOL[p]}" ${o?`onclick="qazaConfirm('${p}')"`:'disabled'}><i><svg viewBox="0 0 24 24">${PICO[p]}</svg></i><span>${p}</span><em>${o?o+' Due':'Nil Due'}</em></button>`}).join('');document.getElementById('qzp').classList.add('on')}
 function qazaConfirm(p){document.getElementById('qzp').classList.remove('on');askYN('Have You Offered '+p+' Qaza?',()=>payQaza(1,p),{ic:'🕌',yes:'Yes, Offered',cls:'gold',ok:1})}
 function payQaza(n,p){const s=S.salah;s.qazaBy=s.qazaBy||{};s.qazaHist=s.qazaHist||[];
+  if(n>0&&p&&!salahStats().per[p].out){toast('Nil '+p+' Qaza Due');return}
   if(n>0){s.qazaPaid=(s.qazaPaid||0)+1;if(p){s.qazaBy[p]=(s.qazaBy[p]||0)+1;s.qazaHist.push(p)}document.getElementById('qzp').classList.remove('on');save();render();toast(p?p+' Qaza Recorded':'Qaza Recorded')}
   else{if(!(s.qazaPaid>0))return;s.qazaPaid--;const q=s.qazaHist.pop();if(q&&s.qazaBy[q])s.qazaBy[q]--;save();render();toast('Last Qaza Removed')}}
 function salahAnalysis(st){
