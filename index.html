@@ -538,7 +538,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08za';
+const APP_VER='2026-12-08zb';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -696,7 +696,7 @@ function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   openModal(`<div class="qa-head vhead ${priOf(t)}"><span class="plus vpri">${priOf(t)}</span><div style="min-width:0"><h2 style="margin:0">${esc(t.title)}</h2>${dt?`<div class="vdue ${od?'od':''}">${od?'Overdue · ':''}${dt}</div>`:''}</div></div>
   <div class="vgrid">
    ${row('Tasked By',t.kind==='out'?'':esc(t.by||''))}${row('Linked ROD',r?esc(r.name)+' · '+(Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset):'')}
-   ${row('Repeat',recLabel(t.rec))}${row('Ref No',esc(t.ref||''))}
+   ${row('Repeat',recLabel(t.rec))}
    ${t.delegTo?row(t.kind==='out'?'Assigned To':'Delegated To','👤 '+esc(t.delegTo)):(done?'':`<div class="vrow"><span>Delegated To</span><b><button class="btn sm" onclick="dgOpen('${t.id}')">＋ Delegate</button></b></div>`)}
    ${row('Chase Date',t.followUp?fmtD(t.followUp)+(t.fuTime?' · '+fmtT(t.fuTime):''):'')}
   </div>
@@ -861,21 +861,21 @@ function addRODTasks(id,silent){
 }
 
 function vSuspense(){
-  const arr=sortTasks(S.tasks.filter(t=>t.kind!=='mb'&&t.kind!=='out'&&(t.ref||t.cat==='State / Return'||t.cat==='Report'||(t.by&&t.by!=='Self')))),t0=today();
+  const arr=sortTasks(S.tasks.filter(t=>t.kind!=='mb'&&t.kind!=='out'&&(t.by&&t.by!=='Self'))),t0=today();
   const open=arr.filter(t=>t.status!=='done'),done=arr.filter(t=>t.status==='done');
   const tile=(lab,v,cls)=>`<div class="dgd ${cls||''}"><small>${lab}</small><b>${v||'Not Set'}</b></div>`;
   const stat=t=>{const d=dueOf(t),dl=d?diffDays(d,t0):null;return isOverdue(t)?['red','Overdue']:dl===null?['','Open']:dl===0?['amb','Due Today']:['grn',dl+' Day'+(dl>1?'s':'')+' Left']};
   const card=t=>{const d=dueOf(t),[sc,sl]=stat(t),dn=t.status==='done';return `<div class="dgc ${dn?'dn':sc==='red'?'chase':''}" data-lp="delTaskNow('${t.id}')" data-lpn="${esc(t.title)}">
    <div class="dgt" onclick="viewTask('${t.id}')">${esc(t.title)}</div>
-   <div class="dgm">${t.ref?`<span class="dgto">📄 ${esc(t.ref)}</span>`:''}${t.by?`<span class="mc by">${esc(t.by)}</span>`:''}${t.delegTo?`<span class="mc">👤 ${esc(t.delegTo)}</span>`:''}${dn?'<span class="dgok">Replied / Done</span>':`<span class="dgst ${sc}">${sl}</span>`}</div>
+   <div class="dgm">${t.by?`<span class="mc by">${esc(t.by)}</span>`:''}${t.delegTo?`<span class="mc">👤 ${esc(t.delegTo)}</span>`:''}${dn?'<span class="dgok">Replied / Done</span>':`<span class="dgst ${sc}">${sl}</span>`}</div>
    <div class="dgdates">${tile('Received',t.created?fmtD(ymd(new Date(t.created))):'')}${tile('Due Date',d?fmtD(d)+(t.time?' · '+fmtT(t.time):''):'',dn?'':sc==='red'?'red':sc==='amb'?'amb':'')}</div>
    <div class="dgb">${dn?`<button class="btn" onclick="reopenTask('${t.id}')">↺ Reopen</button>`:`${t.rodId?'':`<button class="btn" onclick="dueOpen('${t.id}')">📅 Extend Due Date</button>`}<button class="btn" onclick="openTask('${t.id}')">Edit</button><button class="btn pri" onclick="completeTask('${t.id}')">✓ Done</button>`}</div>
   </div>`};
   return `${pageHead('file','Suspense Register',`<span class="phb">${open.length} Open</span><button class="btn gold noprint" onclick="window.print()">🖨 Print</button>`)}
   <div class="dgl noprint">${open.map(card).join('')||'<div class="nil"><i>✓</i>Nil Pending</div>'}</div>
   ${done.length?`<h3 class="noprint">Replied / Done</h3><div class="dgl noprint">${done.slice(-15).reverse().map(card).join('')}</div>`:''}
-  <table class="printonly"><tr><th>Ser</th><th>Ref Letter No</th><th>Subj / Task</th><th>Tasked By</th><th>Recd</th><th>Due Date</th><th>Status</th><th>Remarks</th></tr>
-  ${arr.map((t,i)=>{const d=dueOf(t);return `<tr><td>${i+1}</td><td>${esc(t.ref||'-')}</td><td>${esc(t.title)}</td><td>${esc(t.by||'')}</td><td>${t.created?fmtD(ymd(new Date(t.created))):''}</td><td>${d?fmtD(d)+(t.time?' '+fmtT(t.time):''):'-'}</td><td>${t.status==='done'?'Replied / Done':stat(t)[1]}</td><td>${esc(t.delegTo?'Deleg: '+t.delegTo:'')}</td></tr>`}).join('')}</table>`;
+  <table class="printonly"><tr><th>Ser</th><th>Subj / Task</th><th>Tasked By</th><th>Recd</th><th>Due Date</th><th>Status</th><th>Remarks</th></tr>
+  ${arr.map((t,i)=>{const d=dueOf(t);return `<tr><td>${i+1}</td><td>${esc(t.title)}</td><td>${esc(t.by||'')}</td><td>${t.created?fmtD(ymd(new Date(t.created))):''}</td><td>${d?fmtD(d)+(t.time?' '+fmtT(t.time):''):'-'}</td><td>${t.status==='done'?'Replied / Done':stat(t)[1]}</td><td>${esc(t.delegTo?'Deleg: '+t.delegTo:'')}</td></tr>`}).join('')}</table>`;
 }
 function dueOpen(id){dgOpen(id,2)}
 function vDeleg(){
@@ -1176,7 +1176,6 @@ function openTask(id,preset){
    <div><label>Follow-Up Date</label>${dateField('f_fu',t.followUp||'')}</div>
    <div><label>Follow-Up Time</label><input type="time" id="f_fut" value="${t.fuTime||''}"></div>
   </div>
-  ${OUT?'':`<label>Ref Ltr No <span class="muted">(Optional)</span></label><input id="f_ref" value="${esc(t.ref||'')}" placeholder="e.g. 2301/Med/A/14">`}
   <label>Notes</label><textarea id="f_notes">${esc(t.notes||'')}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between">
    <div>${id?`<button class="btn red" onclick="delTask('${id}')">Delete</button>`:''}</div>
@@ -1254,8 +1253,7 @@ function saveTask(){
   const data={title,by,pri,due:F.rod?'':due,time,rodId:F.rod,rodOffset:F.rod?((old&&old.rodId===F.rod&&old.rodOffset)||0):0,
     rec:{type:recType,dow:recType==='weekly'?(F.dow.length?F.dow.slice():[parseD(due||today()).getDay()]):[],dom,n:recN},
     alerts:F.alerts.slice(),delegTo:F.OUT?F.to:val('f_dl').trim(),followUp:val('f_fu'),fuTime:val('f_fut'),notes:val('f_notes'),subs:readSubs(),kind:F.OUT?'out':''};
-  if(!F.OUT&&document.getElementById('f_ref'))data.ref=val('f_ref').trim();
-  if(p&&p.ref&&!data.ref)data.ref=p.ref;
+
   if(old){Object.assign(old,data);clearFired(old.id)}
   else S.tasks.push(Object.assign({id:uid(),status:'open',created:Date.now(),cat:'Admin',ref:''},data));
   F=null;save();closeModal();render();toast(old?'Saved':'Added: '+title);
