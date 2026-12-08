@@ -266,8 +266,6 @@ th{background:var(--khaki)}
 .sbtn.qz i{background:linear-gradient(145deg,#ffd34d,#c29a2a);border:0;color:#1e2612;box-shadow:0 2px 5px -1px #c29a2a}
 .sbtn.ok small{color:var(--ok)}.sbtn.miss small{color:var(--p1)}.sbtn.qz small{color:#7a5c00}
 .salah.compact{gap:5px}.salah.compact .sbtn{padding:7px 1px 6px;font-size:11.5px;gap:4px}.salah.compact .sbtn i{width:28px;height:28px}.salah.compact .sbtn i svg{width:17px;height:17px}.salah.compact .st{width:14px;height:14px;font-size:9px;top:3px;right:3px}
-.hgrid td{text-align:center;cursor:pointer;min-width:30px}
-.hgrid td.y{background:#cfe8cf}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 10px}
 .modal.on{display:flex}
 .modal .box{background:#fff;border-radius:10px;max-width:640px;width:100%;padding:16px 18px}
@@ -425,6 +423,19 @@ th{background:var(--khaki)}
 .ckc.d i{border-color:#2e7d32;background:linear-gradient(145deg,#5fb064,#2e7d32)}.ckc.d i::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .ckc.d span{color:#6b705f;text-decoration:line-through;text-decoration-color:rgba(46,125,50,.6)}
 .ckc:active{transform:scale(.985)}
+
+.hsec{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 4px;font:800 15px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#3d4a2a}.hsec b{color:#2e7d32;font-size:15px}.hsec small{font:600 12px 'Saira Semi Condensed',Arial;letter-spacing:.3px;text-transform:none;color:#8a8f7c}
+.hcard .hstk{font:800 13px 'Saira Semi Condensed',Arial;padding:4px 10px;border-radius:12px;background:#eeeadc;color:#9aa08f;white-space:nowrap}
+.hcard .hstk.on{background:linear-gradient(145deg,#ffe07a,#c9a227);color:#4a3600;box-shadow:0 2px 6px -3px #8a6d12}
+.hhist{background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-radius:14px;padding:10px 10px 12px;margin-bottom:10px;box-shadow:0 3px 10px -6px rgba(30,38,18,.35)}
+.hhead{display:flex;align-items:center;gap:4px;margin-bottom:8px}.hhead .hname{flex:1;min-width:0;font:700 16px 'Saira Semi Condensed',Arial;color:#1e2612;border-radius:8px}
+.hhead b{font:800 13px 'Saira Semi Condensed',Arial;color:#3d4a2a;background:#eef0e4;border:1px solid #d6dac4;border-radius:10px;padding:3px 9px}
+.hdays{display:grid;grid-template-columns:repeat(14,minmax(38px,1fr));gap:6px;overflow-x:auto;padding:2px 1px 4px;touch-action:pan-x;scrollbar-width:none}.hdays::-webkit-scrollbar{display:none}
+.hday{display:flex;flex-direction:column;align-items:center;justify-content:center;height:50px;border-radius:11px;border:1px solid #d6dac4;background:linear-gradient(180deg,#fff,#f3efe3);font:800 16px/1 'Saira Semi Condensed',Arial;color:#3d4a2a;cursor:pointer;padding:0;box-shadow:inset 0 1px 0 #fff,0 2px 4px -3px rgba(30,38,18,.4)}
+.hday small{font:700 10px 'Saira Semi Condensed',Arial;letter-spacing:.5px;text-transform:uppercase;color:#9aa08f;margin-bottom:3px}
+.hday.y{background:linear-gradient(145deg,#5fb064,#2e7d32);border-color:#2e7d32;color:#fff}.hday.y small{color:#dff0dc}
+.hday.tdy{outline:2px solid #c9a227;outline-offset:1px}
+.hday:active,.hcard:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -453,7 +464,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08m';
+const APP_VER='2026-12-08n';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -844,16 +855,17 @@ function vSalah(){
 }
 function vHabitsPage(){
   const t=today(),days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));const lg=S.habitLog[t]||{};const n=S.habits.filter(h=>lg[h.id]).length;
+  const pct=S.habits.length?Math.round(100*n/S.habits.length):0;
   return `${pageHead('check','Habits',`<span class="phb">${n}/${S.habits.length} Today</span>`)}
-  <div class="card">
-   <div class="hchips">${S.habits.map(h=>`<button class="${lg[h.id]?'on':''}" data-lp="delHabit('${h.id}')" data-lpn="${esc(h.name)}" onclick="togHabit('${t}','${h.id}')">${lg[h.id]?'✓ ':''}${esc(h.name)}</button>`).join('')||'<span class="muted">Nil</span>'}</div>
-  </div>
-  <div class="card">
-   <div style="overflow:auto"><table class="hgrid"><tr><th style="text-align:left">Habit</th>${days.map(x=>`<th>${parseD(x).getDate()}</th>`).join('')}<th>Streak</th></tr>
-   ${S.habits.map(h=>`<tr><th style="text-align:left;min-width:190px;white-space:nowrap">${GRIP.replace('__CODE__',`delHabit('${h.id}')`).replace('__N__',esc(h.name))}<input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Edit Name"></th>${days.map(x=>`<td class="${(S.habitLog[x]||{})[h.id]?'y':''}" onclick="togHabit('${x}','${h.id}')">${(S.habitLog[x]||{})[h.id]?'✔':''}</td>`).join('')}<td><b>${streak(h.id)}</b></td></tr>`).join('')}
-   </table></div>
-   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
-  </div>`;
+  <div class="hsec"><span>Today</span><b>${pct}%</b></div>
+  <div class="prog ckprog"><i style="width:${pct}%"></i></div>
+  <div class="ckl">${S.habits.map(h=>{const st=streak(h.id);return `<div class="ckc hcard ${lg[h.id]?'d':''}" data-lp="delHabit('${h.id}')" data-lpn="${esc(h.name)}" onclick="togHabit('${t}','${h.id}')"><i></i><span>${esc(h.name)}</span><em class="hstk ${st?'on':''}" title="Streak">🔥 ${st}</em></div>`}).join('')||'<div class="nil">Nil Habits. Add One Below.</div>'}</div>
+  <div class="row" style="margin:10px 0 18px;flex-wrap:nowrap"><input id="hnew" placeholder="Add New Habit" onkeydown="if(event.key==='Enter')addHabit()"><button class="btn gold" onclick="addHabit()" style="white-space:nowrap"><b>＋</b> Add Habit</button></div>
+  ${S.habits.length?`<div class="hsec"><span>Last 14 Days</span><small>Tap A Day To Mark</small></div>
+  ${S.habits.map(h=>{const c=days.filter(x=>(S.habitLog[x]||{})[h.id]).length;return `<div class="hhist">
+    <div class="hhead">${GRIP.replace('__CODE__',`delHabit('${h.id}')`).replace('__N__',esc(h.name))}<input class="hname" value="${esc(h.name)}" onchange="renHabit('${h.id}',this.value)" title="Tap To Rename"><b>${c}/14</b></div>
+    <div class="hdays">${days.map(x=>{const y=(S.habitLog[x]||{})[h.id],dd=parseD(x);return `<button class="hday ${y?'y':''} ${x===t?'tdy':''}" onclick="togHabit('${x}','${h.id}')"><small>${DOW[dd.getDay()].slice(0,2)}</small>${dd.getDate()}</button>`}).join('')}</div>
+  </div>`}).join('')}`:''}`;
 }
 function salahPick(x){salahDay=x;render();const h=document.querySelector('.shero');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),900)}}
 function cycleSalah(d,p){const l=S.salah.log[d]=S.salah.log[d]||{};const order=[undefined,'ok','miss','qaza'];l[p]=order[(order.indexOf(l[p])+1)%4];if(!l[p])delete l[p];if(d<S.salah.start)S.salah.start=d;save();render()}
@@ -1190,7 +1202,7 @@ function render(){
   document.getElementById('mobnav').innerHTML=mob.map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
   const m={today:vToday,tasks:()=>vTasks('in'),mine:()=>vTasks('out'),rod:vROD,suspense:vSuspense,deleg:vDeleg,mb:vMB,salah:vSalah,habits:vHabitsPage,summary:vSummary,settings:vSettings,checklist:asideHTML}[view]||vToday;
   document.getElementById('main').innerHTML=m();
-  const sw=document.getElementById('scalWrap');if(sw)sw.scrollLeft=sw.scrollWidth;
+  const sw=document.getElementById('scalWrap');if(sw)sw.scrollLeft=sw.scrollWidth;document.querySelectorAll('.hdays').forEach(e=>e.scrollLeft=e.scrollWidth);
   document.getElementById('aside').innerHTML=asideHTML();
   const nb=document.getElementById('btnNotif');nb.style.display=('Notification' in window&&Notification.permission!=='granted')?'':'none';
 }
