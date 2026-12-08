@@ -590,7 +590,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zj';
+const APP_VER='2026-12-08zk';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1365,7 +1365,7 @@ const PTC=out=>['Ser','Task',out?'Assigned To':'Tasked By','Pri','Due','Repeat']
 function printHTML(v){const t=today(),open=S.tasks.filter(x=>x.status!=='done'&&vis(x)&&x.kind!=='mb'),mine=open.filter(x=>x.kind!=='out'),outs=open.filter(x=>x.kind==='out');
   const sec=(title,arr,out)=>pTbl(title,PTC(out),pTaskRows(sortTasks(arr),out));
   if(v==='today'){const tm=addDays(t,1);return sec('Overdue',mine.filter(isOverdue))+sec('Due Today',mine.filter(x=>!isOverdue(x)&&dueOf(x)===t))+sec('Tomorrow',mine.filter(x=>dueOf(x)===tm))+sec('Coming 7 Days',mine.filter(x=>{const d=dueOf(x);return d&&d>tm&&d<=addDays(t,7)}))+sec('No Date',mine.filter(x=>!dueOf(x)))+sec('Assigned By Me – Due / Chase',outs.filter(x=>isOverdue(x)||dueOf(x)===t||(x.followUp&&x.followUp<=t)),1)
-    +`<div class="pcols"><div>${printHTML('checklist')}</div><div>${pSalahDay(t)}</div></div>`}
+    +pNextROD(t)+`<div class="pcols"><div>${printHTML('mb')}</div><div>${printHTML('checklist')}</div></div>`}
   if(v==='tasks')return sec('Open Tasks',mine)+pTbl('Completed (Last 7 Days)',['Date','Task','Tasked By','On Time'],S.history.filter(h=>ymd(new Date(h.at))>=addDays(t,-6)).slice().reverse().map(h=>[fmtD(ymd(new Date(h.at))),esc(h.title),esc(h.by||''),h.onTime?'Yes':'Late']));
   if(v==='mine')return sec('Assigned By Me – Open',outs,1);
   if(v==='mb'){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');return m&&m.due?`<h4>Next Morning Brief – ${fmtD(m.due)}${m.time?' · '+fmtT(m.time):''}</h4>`+pTbl('',['Ser','Point','Covered'],(m.subs||[]).map((x,i)=>[i+1,esc(x.text),x.done?'☑':'☐'])):'<div class="pnil">Nil Morning Brief Scheduled</div>'}
@@ -1382,6 +1382,8 @@ function printHTML(v){const t=today(),open=S.tasks.filter(x=>x.status!=='done'&&
   if(v==='settings')return pTbl('Taskers',['Tasked By','Default Pri'],S.taskers.map(x=>[esc(x.name),x.pri||'']));
   return '';
 }
+function pNextROD(t){const r=S.rods.filter(x=>x.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];if(!r)return '<div class="pnil"><b>Next ROD</b> – Nil</div>';const ts=S.tasks.filter(x=>x.rodId===r.id).sort((a,b)=>(a.rodOffset||0)-(b.rodOffset||0)),dd=diffDays(r.date,t);
+  return pTbl('Next ROD – '+esc(r.name)+' – '+fmtD(r.date)+' (D-'+dd+')',['Ser','Task','Due','Status'],ts.map((x,i)=>[i+1,`<b>${esc(x.title)}</b>${pSubs(x)}`,pDue(x),pStat(x)]))}
 function pSalahDay(t){const l=S.salah.log[t]||{},m={ok:'Prayed',miss:'Missed',qaza:'Qaza'};return pTbl('Salah – '+fmtD(t),['Salah','Status'],PRAYERS.map(p=>[p,m[l[p]]||'–']),'pcl')}
 function printView(){const n=new Date(),v=view;document.getElementById('printArea').innerHTML=`<div class="phead"><b>${PNAME[v]||'Task Manager'}</b><span>Printed ${fmtD(today())} ${pad(n.getHours())}${pad(n.getMinutes())} hrs</span></div>${printHTML(v)}`;window.print()}
 /* ---------- long-press delete with Yes / No ---------- */
