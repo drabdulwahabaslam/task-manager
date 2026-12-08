@@ -495,7 +495,7 @@ th{background:var(--khaki)}
 .smhero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .smring{position:relative;width:120px;height:120px;flex:0 0 120px}.smring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.smring b{font:800 32px/1 'Saira Semi Condensed',Arial;color:#ffd34d}.smring b small{font-size:16px}.smring span{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#e6d9a3;margin-top:3px}
 .smnums{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:180px}
-.smnums div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.smnums b{display:block;font:800 26px/1 'Saira Semi Condensed',Arial;color:#fff}.smnums b small{font-size:13px;color:#e6d9a3}.smnums b.amb{color:#f6c548}.smnums b.red{color:#ff8a7f}.smnums span{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:.8px;text-transform:uppercase;color:#e6d9a3}
+.smnums button{text-align:left;cursor:pointer;font:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.smnums b{display:block;font:800 26px/1 'Saira Semi Condensed',Arial;color:#fff}.smnums b small{font-size:13px;color:#e6d9a3}.smnums b.amb{color:#f6c548}.smnums b.red{color:#ff8a7f}.smnums span{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:.8px;text-transform:uppercase;color:#e6d9a3}
 .smbar{grid-column:1/3;height:6px;border-radius:4px;background:#ece8da;margin-top:8px;overflow:hidden}.smbar em{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c));border-radius:4px}
 .smcard{background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-radius:14px;padding:12px 14px;margin-bottom:16px;box-shadow:0 3px 10px -6px rgba(30,38,18,.35);display:grid;gap:10px}
 .smtk{display:grid;grid-template-columns:minmax(80px,110px) 1fr auto;gap:10px;align-items:center}.smtk span{font:700 15px 'Saira Semi Condensed',Arial;color:#1e2612;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -506,6 +506,9 @@ th{background:var(--khaki)}
 .smw{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}.smw b{font:800 14px 'Saira Semi Condensed',Arial;color:#1e2612}.smw small{font:600 11.5px 'Saira Semi Condensed',Arial;color:#8a8f7c}
 .smw em{font:800 11px 'Saira Semi Condensed',Arial;font-style:normal;padding:2px 8px;border-radius:8px;letter-spacing:.4px}.smw em.ok{background:#dcefd9;color:#2e7d32}.smw em.late{background:#fde2df;color:#b3261e}
 .hsec .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 3px 0 6px;vertical-align:middle}.hsec .dot.ok{background:#2e7d32}.hsec .dot.qz{background:#d9a520}
+.smnums button:active,.smclk:active{transform:scale(.97)}.smnums button.on{background:rgba(255,211,77,.22);border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d}
+.smnums button::after{content:"›";float:right;margin-top:-30px;color:#e6d9a3;font:700 20px Arial}
+.smclk{cursor:pointer}.smsec{margin-bottom:16px}.smsec .hsec{align-items:center}
 </style>
 </head>
 <body>
@@ -538,7 +541,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zb';
+const APP_VER='2026-12-08zc';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1011,30 +1014,32 @@ function summaryText(){
    `5. Daily checklist compliance: ${s.clPct}%`];
   return L.join('\n');
 }
+let sumSec='';
+function smHist(hs){return `<div class="ckl">${hs.slice().reverse().map(h=>{const d=new Date(h.at);return `<div class="ckc d smit"><i></i><span>${esc(h.title)}${h.by?`<small>${esc(h.by)}</small>`:''}</span><div class="smw"><b>${fmtD(ymd(d))}</b><small>${pad(d.getHours())}${pad(d.getMinutes())} hrs</small><em class="${h.onTime?'ok':'late'}">${h.onTime?'On Time':'Late'}</em></div></div>`}).join('')||'<div class="nil"><i>✓</i>Nil Completed</div>'}</div>`}
 function vSummary(){
   const s=summaryData(),dn=s.hist.length,ot=dn?Math.round(100*s.onTime/dn):0,tot=dn+s.open.length,cp=tot?dn/tot:0;
   const ring=(f,col,sz)=>{const r=sz/2-7,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
-  const tile=(ic,n,lab,cls,pct)=>`<div class="stile ${cls}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><b>${n}</b><span>${lab}</span>${pct!==undefined?`<div class="smbar"><em style="width:${pct}%"></em></div>`:''}</div>`;
+  const tile=(ic,n,lab,cls,pct,go_)=>`<div class="stile ${cls} smclk" onclick="go('${go_}')"><i><svg viewBox="0 0 24 24">${ic}</svg></i><b>${n}</b><span>${lab}</span>${pct!==undefined?`<div class="smbar"><em style="width:${pct}%"></em></div>`:''}</div>`;
   const tk=S.taskers.map(x=>({n:x.name,d:s.byT[x.name]||0,o:s.open.filter(o=>o.by===x.name).length})).filter(x=>x.d||x.o).sort((a,b)=>(b.d+b.o)-(a.d+a.o));
   const mx=Math.max(1,...tk.map(x=>x.d+x.o));
   return `${pageHead('chart','Summary',`<div class="seg">${[['today','Today'],['week','Last 7 Days']].map(([v,l])=>`<button class="${sumPeriod===v?'on':''}" onclick="sumPeriod='${v}';render()">${l}</button>`).join('')}</div>`)}
   <div class="shero smhero">
    <div class="smring">${ring(cp,'#ffd34d',120)}<div><b>${Math.round(cp*100)}<small>%</small></b><span>Cleared</span></div></div>
    <div class="smnums">
-    <div><b>${dn}</b><span>Completed</span></div><div><b>${s.onTime}<small> / ${ot}%</small></b><span>On Time</span></div>
-    <div><b class="amb">${s.open.length}</b><span>Still Open</span></div><div><b class="red">${s.od.length}</b><span>Overdue</span></div>
+    ${[['done',`<b>${dn}</b>`,'Completed'],['ontime',`<b>${s.onTime}<small> / ${ot}%</small></b>`,'On Time'],['open',`<b class="amb">${s.open.length}</b>`,'Still Open'],['od',`<b class="red">${s.od.length}</b>`,'Overdue']].map(([k,b,l])=>`<button class="${sumSec===k?'on':''}" onclick="sumSec=sumSec==='${k}'?'':'${k}';render();setTimeout(()=>jump('smSec'),30)">${b}<span>${l}</span></button>`).join('')}
    </div>
   </div>
+  ${sumSec?`<div id="smSec" class="smsec"><div class="hsec"><span>${{done:'Completed',ontime:'Completed On Time',open:'Still Open',od:'Overdue'}[sumSec]}</span><button class="btn sm" onclick="sumSec='';render()">✕ Close</button></div>${sumSec==='open'?listHTML(s.open,'Nil Open.'):sumSec==='od'?listHTML(s.od,'Nil Overdue.'):smHist(s.hist.filter(h=>sumSec==='done'||h.onTime))}</div>`:''}
   <div class="stiles">
-   ${tile('<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',s.clPct+'%','Checklist','gold',s.clPct)}
-   ${tile('<path d="M5 12l5 5L20 7"/>',s.hPct+'%','Habits','grn',s.hPct)}
-   ${tile('<path d="M12 3c-3 3-3 6 0 8 3-2 3-5 0-8zM5 21h14M7 21v-6h10v6"/>',s.sOk,'Salah Prayed','grn')}
-   ${tile('<path d="M6 6l12 12M18 6 6 18"/>',s.sMiss,'Salah Missed',s.sMiss?'red':'grn')}
+   ${tile('<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',s.clPct+'%','Checklist','gold',s.clPct,'checklist')}
+   ${tile('<path d="M5 12l5 5L20 7"/>',s.hPct+'%','Habits','grn',s.hPct,'habits')}
+   ${tile('<path d="M12 3c-3 3-3 6 0 8 3-2 3-5 0-8zM5 21h14M7 21v-6h10v6"/>',s.sOk,'Salah Prayed','grn',undefined,'salah')}
+   ${tile('<path d="M6 6l12 12M18 6 6 18"/>',s.sMiss,'Salah Missed',s.sMiss?'red':'grn',undefined,'salah')}
   </div>
   <div class="hsec"><span>By Tasking Authority</span><small><i class="dot ok"></i> Done <i class="dot qz"></i> Open</small></div>
   <div class="smcard">${tk.map(x=>`<div class="smtk"><span>${esc(x.n)}</span><div class="smst"><em class="d" style="width:${100*x.d/mx}%"></em><em class="o" style="width:${100*x.o/mx}%"></em></div><b><i class="g">${x.d}</i> / <i class="a">${x.o}</i></b></div>`).join('')||'<div class="nil">Nil</div>'}</div>
   <div class="hsec"><span>Completed Items</span><small>${dn}</small></div>
-  <div class="ckl">${s.hist.slice().reverse().map(h=>{const d=new Date(h.at);return `<div class="ckc d smit"><i></i><span>${esc(h.title)}${h.by?`<small>${esc(h.by)}</small>`:''}</span><div class="smw"><b>${fmtD(ymd(d))}</b><small>${pad(d.getHours())}${pad(d.getMinutes())} hrs</small><em class="${h.onTime?'ok':'late'}">${h.onTime?'On Time':'Late'}</em></div></div>`}).join('')||'<div class="nil"><i>✓</i>Nil Completed</div>'}</div>`;
+  ${smHist(s.hist)}`;
 }
 function copyTxt(id){const el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast('Copied')}
 
