@@ -531,6 +531,21 @@ th{background:var(--khaki)}
  .pcols{display:flex;gap:10px;align-items:flex-start}.pcols>*{flex:1}.pcols .ptbl{width:100%}
  .pcl td:first-child{width:14px;text-align:center}
 }
+
+.setc{display:block;background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-radius:16px;padding:10px 12px 14px;margin-bottom:14px;box-shadow:0 4px 12px -8px rgba(30,38,18,.5)}
+.setc .sidehead i{font-style:normal;font-size:16px}
+.setst{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#fde7e4;border:1px solid #efb4ad;margin-bottom:8px;font:700 15px 'Saira Semi Condensed',Arial;color:#b3261e}.setst span{flex:1}.setst.ok{background:#e6f3e3;border-color:#b5d9b0;color:#2e7d32}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid #eee9da;background:none;cursor:pointer;text-align:left;font:700 16px 'Saira Semi Condensed',Arial;color:#1e2612}.setrow span{flex:1}.setrow small{display:block;font:600 12.5px 'Saira Semi Condensed',Arial;color:#8a8f7c}
+.tg{flex:0 0 48px;height:28px;border-radius:16px;background:#d6d2c2;position:relative;transition:background .2s;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}.tg b{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .2s}.tg.on{background:linear-gradient(90deg,#5fb064,#2e7d32)}.tg.on b{left:23px}
+.setsub{padding:8px 4px 10px;border-bottom:1px solid #eee9da}.sethr{display:flex;align-items:center;gap:8px;margin-top:8px;font:700 14px 'Saira Semi Condensed',Arial;color:#5d6450}.sethr select{width:auto;min-height:38px}
+.setlab{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c;margin:12px 2px 6px}
+.tkr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #eee9da;cursor:pointer;user-select:none;-webkit-user-select:none}.tkr span{flex:1;font:700 16px 'Saira Semi Condensed',Arial;color:#1e2612}
+.tkp{display:flex;gap:4px}.tkp button{width:38px;height:32px;border-radius:9px;border:1px solid #d6dac4;background:#f6f4ec;font:800 13px 'Saira Semi Condensed',Arial;color:#8a8f7c;cursor:pointer}
+.tkp button.on.P1{background:linear-gradient(145deg,#e35d52,#b3261e);color:#fff;border:0}.tkp button.on.P2{background:linear-gradient(145deg,#f0a347,#c86a12);color:#fff;border:0}.tkp button.on.P3{background:linear-gradient(145deg,#6f93b3,#3e5a72);color:#fff;border:0}.tkp button.on.P4{background:linear-gradient(145deg,#9aa08f,#6b705f);color:#fff;border:0}
+.setbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bigb{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:12px 4px;border-radius:14px;border:1px solid #d6dac4;background:linear-gradient(180deg,#fff,#f3efe3);font:700 14px 'Saira Semi Condensed',Arial;color:#3d4a2a;cursor:pointer;box-shadow:0 3px 8px -5px rgba(30,38,18,.5)}.bigb i{font-style:normal;font-size:24px}.bigb:active{transform:scale(.96)}
+.setmore summary{list-style:none;cursor:pointer}.setmore summary::-webkit-details-marker{display:none}.setmore .sidehead{margin-bottom:0}.setmore[open] .sidehead{margin-bottom:8px}
+@media (max-width:480px){header{gap:8px;padding:10px 10px}header .hbtn{padding:8px 11px}.bkl{display:none}header h1{font-size:15px}}
 </style>
 </head>
 <body>
@@ -539,7 +554,7 @@ th{background:var(--khaki)}
   <h1>TASK MANAGER</h1></div>
   <span class="sp"></span>
   <button class="hbtn bkbtn" onclick="printView()" title="Print This Page">🖨<span class="hide-m"> Print</span></button>
-  <button class="hbtn bkbtn" onclick="exportJSON()" title="Export backup file">💾<span> Backup Now</span></button>
+  <button class="hbtn bkbtn" onclick="exportJSON()" title="Export backup file">💾<span class="bkl"> Backup Now</span></button>
   <button class="hbtn alertb" id="btnNotif" style="display:none" onclick="askNotif()">🔔<span class="hide-m"> Enable Alerts</span></button>
   <button class="hbtn qadd" onclick="openQuick()" title="Quick Add (press Q)"><span class="plus">＋</span><span>Quick Add</span> <kbd class="hide-m">Q</kbd></button>
 </header>
@@ -565,7 +580,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08ze';
+const APP_VER='2026-12-08zg';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1069,40 +1084,44 @@ function copyTxt(id){const el=document.getElementById(id);el.select();try{naviga
 
 /* ---------- settings ---------- */
 function vSettings(){
-  const st=S.settings;
-  return `${pageHead('gear','Settings & Backup')}
-  <div class="card"><h3>Alerts</h3>
-   <div class="muted">Notification permission: <b>${'Notification' in window?Notification.permission:'not supported'}</b> ${('Notification' in window&&Notification.permission!=='granted')?'<button class="btn sm pri" onclick="askNotif()">Enable</button>':''} <button class="btn sm" onclick="testAlert()">Test alert</button></div>
-   <label class="days"><input type="checkbox" ${st.hourly?'checked':''} onchange="S.settings.hourly=this.checked;save()"> Hourly reminder (digest of pending tasks)</label>
-   <div class="grid3"><div><label>Hourly scope</label><select onchange="S.settings.hourlyScope=this.value;save()">
-     ${[['p12','P1 + P2 + overdue + hourly-nag tasks'],['all','All tasks due today / overdue'],['nag','Only tasks with "Hourly nag"']].map(([v,l])=>`<option value="${v}" ${st.hourlyScope===v?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div><label>From (hr)</label><input type="number" min="0" max="23" value="${st.startHr}" onchange="S.settings.startHr=+this.value;save()"></div>
-    <div><label>To (hr)</label><input type="number" min="0" max="23" value="${st.endHr}" onchange="S.settings.endHr=+this.value;save()"></div></div>
-   <label class="days"><input type="checkbox" ${st.sound?'checked':''} onchange="S.settings.sound=this.checked;save()"> Beep sound with alerts</label>
-   <label class="days"><input type="checkbox" ${st.salahRemind?'checked':''} onchange="S.settings.salahRemind=this.checked;save()"> 2200 hrs reminder to log Salah / checklist</label>
-   <label>Default alerts for new tasks</label><div class="days">${ALERTS.map(([v,l])=>`<label><input type="checkbox" ${st.defAlerts.includes(v)?'checked':''} onchange="togDefAlert('${v}',this.checked)"> ${l}</label>`).join('')}</div>
+  const st=S.settings,np='Notification' in window?Notification.permission:'none',on=np==='granted';
+  const sw=(lab,key,sub)=>`<button class="setrow" onclick="S.settings.${key}=!S.settings.${key};save();render()"><span>${lab}${sub?`<small>${sub}</small>`:''}</span><i class="tg ${st[key]?'on':''}"><b></b></i></button>`;
+  const hrs=(key)=>`<select onchange="S.settings.${key}=+this.value;save()">${Array.from({length:24},(_,h)=>`<option value="${h}" ${st[key]===h?'selected':''}>${pad(h)}00</option>`).join('')}</select>`;
+  const head=(ic,t)=>`<div class="sidehead"><i>${ic}</i><span>${t}</span></div>`;
+  return `${pageHead('gear','Settings')}
+  <div class="setc">${head('🔔','Alerts')}
+   <div class="setst ${on?'ok':''}"><span>${on?'✓ Alerts On':'Alerts Off On This Device'}</span>${on?'':(np==='none'?'':'<button class="btn gold sm" onclick="askNotif()">Turn On</button>')}<button class="btn sm" onclick="testAlert()">Test</button></div>
+   ${sw('Hourly Reminder','hourly','Digest Of Pending Tasks')}
+   ${st.hourly?`<div class="setsub"><div class="hchips">${[['p12','P1 + P2'],['all','All Due'],['nag','Nag Only']].map(([v,l])=>`<button class="${st.hourlyScope===v?'on':''}" onclick="S.settings.hourlyScope='${v}';save();render()">${l}</button>`).join('')}</div>
+    <div class="sethr"><span>From</span>${hrs('startHr')}<span>To</span>${hrs('endHr')}</div></div>`:''}
+   ${sw('Beep Sound','sound')}
+   ${sw('2200 Hrs Reminder','salahRemind','Log Salah & Checklist')}
+   <div class="setlab">Default Alerts For New Tasks</div>
+   <div class="hchips">${ALERTS.map(([v,l])=>`<button class="${st.defAlerts.includes(v)?'on':''}" onclick="togDefAlert('${v}',${!st.defAlerts.includes(v)});render()">${l.replace(/\b\w/g,c=>c.toUpperCase())}</button>`).join('')}</div>
   </div>
-  <div class="card"><h3>Tasking authorities & default priority</h3>
-   <div class="muted">New task priority is auto-set from this list. You can always override per task.</div>
-   <table><tr><th>Tasked by</th><th>Default Pri</th><th></th></tr>
-   ${S.taskers.map((x,i)=>`<tr><td style="white-space:nowrap">${GRIP.replace('__CODE__',`S.taskers.splice(${i},1);save();render()`).replace('__N__',esc(x.name))}<input style="width:calc(100% - 30px)" value="${esc(x.name)}" onchange="renTasker(${i},this.value)"></td><td><select onchange="S.taskers[${i}].pri=this.value;save()">${['P1','P2','P3','P4'].map(p=>`<option ${x.pri===p?'selected':''}>${p}</option>`).join('')}</select></td></tr>`).join('')}
-   </table><button class="btn sm" style="margin-top:6px" onclick="S.taskers.push({name:'New',pri:'P2'});save();render()">+ Add</button></div>
-  <div class="card"><h3>ROD standard task template</h3><div class="muted">One per line: <b>offset|task</b> (offset in days from ROD, e.g. -1 = day before, 0 = ROD day)</div>
-   <textarea style="min-height:110px" onchange="S.rodTemplate=this.value.split('\\n').filter(x=>x.trim());save()">${esc(S.rodTemplate.join('\n'))}</textarea></div>
-  <div class="card"><h3>Backup / Transfer between devices</h3>
-   <div class="muted">Data lives only in this browser on this device. Export regularly. To move data laptop ⇄ mobile: Export here → send file to yourself → Import on the other device (Import replaces data there).</div>
-   <div class="row" style="margin-top:8px">
-    <button class="btn pri" onclick="exportJSON()">💾 Export backup (.json)</button>
-    <label class="btn" style="margin:0;color:var(--olive);font-size:14px">📂 Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></label>
-    <button class="btn" onclick="exportICS()">📅 Export to phone calendar (.ics)</button>
+  <div class="setc">${head('🎖','Tasked By & Default Priority')}
+   ${S.taskers.map((x,i)=>`<div class="tkr" data-lp="S.taskers.splice(${i},1);save();render()" data-lpe="renTasker(${i},v)" data-lpn="${esc(x.name)}"><span>${esc(x.name)}</span><div class="tkp">${['P1','P2','P3','P4'].map(p=>`<button class="${p} ${x.pri===p?'on':''}" onclick="S.taskers[${i}].pri='${p}';save();render()">${p}</button>`).join('')}</div></div>`).join('')}
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tkNew" placeholder="Add Tasked By" onkeydown="if(event.key==='Enter')addTasker()"><button class="btn gold" onclick="addTasker()" style="white-space:nowrap"><b>＋</b> Add</button></div>
+   <div class="smhint" style="margin-top:6px">Hold A Name To Edit Or Delete</div>
+  </div>
+  <div class="setc">${head('💾','Backup')}
+   <div class="setst ${st.lastBackup&&Date.now()-st.lastBackup<7*864e5?'ok':''}"><span>Last Backup: ${st.lastBackup?fmtD(ymd(new Date(st.lastBackup)))+' '+pad(new Date(st.lastBackup).getHours())+pad(new Date(st.lastBackup).getMinutes())+' hrs':'Never'}</span></div>
+   <div class="setbtns">
+    <button class="bigb" onclick="exportJSON()"><i>💾</i>Backup Now</button>
+    <label class="bigb"><i>📂</i>Restore<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></label>
+    <button class="bigb" onclick="exportICS()"><i>📅</i>To Calendar</button>
    </div>
-   <div class="muted" style="margin-top:6px">Last backup: ${st.lastBackup?new Date(st.lastBackup).toLocaleString():'never'}.<br>
-   <b>.ics tip:</b> import into Google Calendar / phone calendar to get native phone alarms that ring even when this app is closed (re-export after big changes).</div>
-   <div style="margin-top:10px"><button class="btn sm red" onclick="wipe()">Erase all data</button></div></div>`;
+  </div>
+  <details class="setc setmore"><summary>${head('⚙️','ROD Template')}</summary>
+   <div class="smhint">One Per Line: Offset|Task (-1 = Day Before, 0 = ROD Day)</div>
+   <textarea style="min-height:110px;width:100%" onchange="S.rodTemplate=this.value.split('\\n').filter(x=>x.trim());save()">${esc(S.rodTemplate.join('\n'))}</textarea>
+  </details>
+  <div style="text-align:center;margin:18px 0 8px"><button class="btn sm red" onclick="wipe()">Erase All Data</button></div>`;
 }
+function addTasker(){const n=val('tkNew').trim();if(!n)return;S.taskers.push({name:n,pri:'P2'});save();render();toast('Added')}
 function togDefAlert(v,on){const a=S.settings.defAlerts;if(on&&!a.includes(v))a.push(v);if(!on)S.settings.defAlerts=a.filter(x=>x!==v);save()}
 function renTasker(i,n){const old=S.taskers[i].name;n=n.trim();if(!n)return;S.taskers[i].name=n;S.tasks.forEach(t=>{if(t.by===old)t.by=n});save();render()}
-function wipe(){if(prompt('Type ERASE to delete ALL data on this device')==='ERASE'){localStorage.removeItem(KEY);location.reload()}}
+function wipe(){askYN('Erase ALL Data On This Device? Take A Backup First.',()=>askYN('Are You Sure? This Cannot Be Undone.',()=>{localStorage.removeItem(KEY);location.reload()},{yes:'Yes, Erase All'}),{yes:'Continue'})}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function exportJSON(){S.settings.lastBackup=Date.now();save();download('TaskManager-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');render()}
 function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.tasks||!d.settings)throw 0;
