@@ -546,6 +546,16 @@ th{background:var(--khaki)}
 .bigb{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:12px 4px;border-radius:14px;border:1px solid #d6dac4;background:linear-gradient(180deg,#fff,#f3efe3);font:700 14px 'Saira Semi Condensed',Arial;color:#3d4a2a;cursor:pointer;box-shadow:0 3px 8px -5px rgba(30,38,18,.5)}.bigb i{font-style:normal;font-size:24px}.bigb:active{transform:scale(.96)}
 .setmore summary{list-style:none;cursor:pointer}.setmore summary::-webkit-details-marker{display:none}.setmore .sidehead{margin-bottom:0}.setmore[open] .sidehead{margin-bottom:8px}
 @media (max-width:480px){header{gap:8px;padding:10px 10px}header .hbtn{padding:8px 11px}.bkl{display:none}header h1{font-size:15px}}
+
+.fsec{background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-left:5px solid #8a9a5b;border-radius:14px;padding:10px 12px 12px;margin:10px 0;box-shadow:0 3px 10px -7px rgba(30,38,18,.45)}
+.fsh{display:flex;align-items:center;gap:8px;font:800 14px 'Saira Semi Condensed',Arial;letter-spacing:.8px;text-transform:uppercase;color:#3d4a2a;margin-bottom:8px}.fsh i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe07a,#c9a227);font-size:14px;box-shadow:0 2px 5px -2px #8a6d12}
+.flab{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c;margin:10px 2px 5px}
+.fsec .chips button{min-height:38px;padding:6px 15px;font-size:14px;border-radius:20px}
+.fpri button{min-width:56px;font-weight:800!important}
+.fpri button:not(.on):nth-child(1){color:#b3261e;border-color:#efb4ad}.fpri button:not(.on):nth-child(2){color:#c86a12;border-color:#f0c48e}.fpri button:not(.on):nth-child(3){color:#3e5a72;border-color:#b8c9d8}
+.fbar2{position:sticky;bottom:-30px;margin:14px -18px -18px;padding:12px 18px;background:linear-gradient(180deg,rgba(255,253,246,.85),#fffdf6 40%);border-top:1px solid #e7e2d1;border-radius:0 0 14px 14px;z-index:2}
+.fsave{min-width:140px;font-size:16px!important}
+.fsec textarea{min-height:70px;width:100%}
 </style>
 </head>
 <body>
@@ -580,7 +590,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zg';
+const APP_VER='2026-12-08zh';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1201,33 +1211,33 @@ function openTask(id,preset){
   const people=[...new Set(S.tasks.filter(x=>x.delegTo).map(x=>x.delegTo))];
   const title=OUT?'Assign Task':id?'Edit Task':F.quick?'Quick Add':'New Task';
   openModal(`<div class="qa-head"><span class="plus ${F.quick?'':'rodi'}">${F.quick?'＋':`<svg viewBox="0 0 24 24">${OUT?ICO.users:ICO.list}</svg>`}</span><div><h2 style="margin:0">${title}</h2></div></div>
-  <label>Task<span class="req">*</span></label>
+  <div class="fsec"><div class="fsh"><i>📝</i>Task</div>
   <input id="f_title" class="qa-big" value="${esc(t.title)}" placeholder="${OUT?'e.g. Prepare ambulance state':'e.g. Submit monthly med state'}" onkeydown="if(event.key==='Enter'&&!event.ctrlKey){event.preventDefault();saveTask()}">
-  <label>Sub-Tasks</label>${subsEditor(t.subs||[])}
-  <label>${OUT?'Assigned To<span class="req">*</span>':'Tasked By'}</label>
+  <div class="flab">Sub-Tasks</div>${subsEditor(t.subs||[])}</div>
+  <div class="fsec"><div class="fsh"><i>🎖</i>${OUT?'Assigned To<span class="req">*</span>':'Tasked By & Priority'}</div>
   <div class="chips" id="fBy"></div>
   <div class="row" id="fOtherRow" style="display:none;flex-wrap:nowrap;margin-top:4px"><input id="fOther" placeholder="${OUT?'e.g. Hav Clk / NC(E) Akram':'e.g. Comdt CMH'}" onkeydown="if(event.key==='Enter'){event.preventDefault();fAddOther()}"><button class="btn pri" onclick="fAddOther()">Add</button></div>
-  <div class="grid2">
-   <div><label>Priority</label><div class="chips" id="fPri"></div></div>
-   <div><label>Repeat</label><div class="chips" id="fRec"></div></div>
-  </div>
+  <div class="flab">Priority</div><div class="chips fpri" id="fPri"></div></div>
+  <div class="fsec"><div class="fsh"><i>📅</i>When</div>
+  <div class="flab">Repeat</div><div class="chips" id="fRec"></div>
   <div class="row" id="fRecOther" style="display:none;flex-wrap:nowrap;margin-top:4px;align-items:center"><b style="white-space:nowrap">Every</b><input type="number" min="2" max="365" id="fRecN" placeholder="e.g. 15" style="width:110px" onkeydown="if(event.key==='Enter'){event.preventDefault();fAddRec()}"><b>Days</b><button class="btn pri" onclick="fAddRec()">Add</button></div>
   <div id="fRecX"></div>
-  <label>Linked To ROD?</label><div class="chips" id="fRod"></div>
+  <div class="flab">Linked To ROD?</div><div class="chips" id="fRod"></div>
   <div class="grid2" id="fDueRow">
-   <div><label>Due Date</label><div class="chips" id="fDue"></div><div style="margin-top:4px">${dateField('f_due','','F.due=this.value;fDraw()')}</div></div>
-   <div><label>Time</label><input type="time" id="f_time" value="${t.time||''}"></div>
-  </div>
-  <label>Alerts</label><div class="chips" id="fAl"></div>
-  ${OUT?'':`<label>Delegate To</label><input id="f_dl" list="dl_pp" value="${esc(t.delegTo||'')}" placeholder="e.g. Hav Clk / NC(E) Akram"><datalist id="dl_pp">${people.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+   <div><div class="flab">Due Date</div><div class="chips" id="fDue"></div><div style="margin-top:4px">${dateField('f_due','','F.due=this.value;fDraw()')}</div></div>
+   <div><div class="flab">Time</div><input type="time" id="f_time" value="${t.time||''}"></div>
+  </div></div>
+  <div class="fsec"><div class="fsh"><i>🔔</i>Alerts</div><div class="chips" id="fAl"></div></div>
+  <div class="fsec"><div class="fsh"><i>👤</i>${OUT?'Chase':'Delegate'}</div>
+  ${OUT?'':`<div class="flab">Delegate To</div><input id="f_dl" list="dl_pp" value="${esc(t.delegTo||'')}" placeholder="e.g. Hav Clk / NC(E) Akram"><datalist id="dl_pp">${people.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
   <div class="grid2">
-   <div><label>Follow-Up Date</label>${dateField('f_fu',t.followUp||'')}</div>
-   <div><label>Follow-Up Time</label><input type="time" id="f_fut" value="${t.fuTime||''}"></div>
-  </div>
-  <label>Notes</label><textarea id="f_notes">${esc(t.notes||'')}</textarea>
-  <div class="row" style="margin-top:14px;justify-content:space-between">
+   <div><div class="flab">Chase Date</div>${dateField('f_fu',t.followUp||'')}</div>
+   <div><div class="flab">Chase Time</div><input type="time" id="f_fut" value="${t.fuTime||''}"></div>
+  </div></div>
+  <div class="fsec"><div class="fsh"><i>🗒</i>Notes</div><textarea id="f_notes" placeholder="Optional">${esc(t.notes||'')}</textarea></div>
+  <div class="row fbar2" style="justify-content:space-between">
    <div>${id?`<button class="btn red" onclick="delTask('${id}')">Delete</button>`:''}</div>
-   <div><button class="btn" onclick="closeModal()">Cancel</button> <button class="btn pri" onclick="saveTask()">${OUT?'Assign':'Save Task'}</button></div>
+   <div><button class="btn" onclick="closeModal()">Cancel</button> <button class="btn gold fsave" onclick="saveTask()">✓ ${OUT?'Assign':'Save Task'}</button></div>
   </div>`);
   fDraw();setTimeout(()=>document.getElementById('f_title').focus(),50);
 }
