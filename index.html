@@ -505,7 +505,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08t';
+const APP_VER='2026-12-08u';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -662,9 +662,10 @@ function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const row=(k,v)=>v?`<div class="vrow"><span>${k}</span><b>${v}</b></div>`:'';
   openModal(`<div class="qa-head vhead ${priOf(t)}"><span class="plus vpri">${priOf(t)}</span><div style="min-width:0"><h2 style="margin:0">${esc(t.title)}</h2>${dt?`<div class="vdue ${od?'od':''}">${od?'Overdue · ':''}${dt}</div>`:''}</div></div>
   <div class="vgrid">
-   ${row('Tasked By',t.kind==='out'?'':esc(t.by||''))}${row(t.kind==='out'?'Assigned To':'Delegated To',esc(t.delegTo||''))}
-   ${row('Follow-Up',t.followUp?fmtD(t.followUp)+(t.fuTime?' · '+fmtT(t.fuTime):''):'')}${row('Linked ROD',r?esc(r.name)+' · '+(Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset):'')}
+   ${row('Tasked By',t.kind==='out'?'':esc(t.by||''))}${row('Linked ROD',r?esc(r.name)+' · '+(Number(t.rodOffset)===0?'D-Day':'D'+(t.rodOffset>0?'+':'')+t.rodOffset):'')}
    ${row('Repeat',recLabel(t.rec))}${row('Ref No',esc(t.ref||''))}
+   ${t.delegTo?row(t.kind==='out'?'Assigned To':'Delegated To','👤 '+esc(t.delegTo)):(done?'':`<div class="vrow"><span>Delegated To</span><b><button class="btn sm" onclick="openTask('${t.id}')">＋ Delegate</button></b></div>`)}
+   ${row('Chase Date',t.followUp?fmtD(t.followUp)+(t.fuTime?' · '+fmtT(t.fuTime):''):'')}
   </div>
   ${subs.length?`<div class="vsubh"><span>Sub-Tasks</span><em>${sd}/${subs.length}</em></div><div class="spbar big"><i style="width:${Math.round(100*sd/subs.length)}%"></i></div>
    <div class="vsubs">${subs.map(x=>`<button class="vsub ${x.done?'d':''}" onclick="vTog('${t.id}','${x.id}')"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${esc(x.text)}</span></button>`).join('')}</div>`:''}
