@@ -603,7 +603,7 @@ header .sybtn.busy::after{background:#e3b341}header .sybtn.wait::after{backgroun
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-11b';
+const APP_VER='2026-12-11c';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1610,7 +1610,8 @@ async function syLoad(){if(SY.fb)return true;const cfg=syCfg();if(!cfg||window.T
 async function signIn(){if(!(await syLoad()))return toast('Sync Not Set Up');const fb=SY.fb,p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await fb.signInWithPopup(SY.auth,p)}catch(e){if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||''))fb.signInWithRedirect(SY.auth,p);else if(!/popup-closed/.test(e.code||''))alertMsg('Sign In Failed: '+(e.code||e.message))}}
 function signOutSync(){askYN('Sign Out Of Cloud Sync On This Device? Your Data Stays On This Device.',async()=>{try{await SY.fb.signOut(SY.auth)}catch(e){}
-  localStorage.removeItem('tm_sy_base');SY.user=null;syMark('off');render();toast('Signed Out')},{yes:'Sign Out'})}
+  localStorage.removeItem('tm_sy_base');SY.user=null;syMark('off');render();toast('Signed Out');
+  if(localStorage.getItem('tm_wg_linked')){localStorage.removeItem('tm_wg_linked');location.href='intent://link?off=1#Intent;scheme=tmhca;package=pk.hca.taskmanager;end'}},{yes:'Sign Out'})}
 function syLater(){if(!SY.user)return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,2500)}
 async function syncNow(manual){
   if(!SY.user)return;if(!navigator.onLine){syMark('wait');return}
@@ -1625,8 +1626,9 @@ async function syncNow(manual){
       else if(!base){const lt=(local.tasks||[]).length;
         if(!lt&&!(local.rods||[]).length){m=remote}else{ask={remote,rev};return}}
       else m=merge3(base,local,remote);
-      if(!remote||!syEq(m,remote)){const txt=JSON.stringify(m);if(txt.length>950000)throw {code:'too-big'};
-        tx.set(ref,{data:txt,rev:rev+1,at:fb.serverTimestamp(),dev:navigator.userAgent.slice(0,60)})}
+      const wg=wgFeed(),rwg=snap.exists()?snap.data().wg:null;
+      if(!remote||!syEq(m,remote)||rwg!==wg){const txt=JSON.stringify(m);if(txt.length>950000)throw {code:'too-big'};
+        tx.set(ref,{data:txt,rev:(!remote||!syEq(m,remote))?rev+1:rev,wg,at:fb.serverTimestamp(),dev:navigator.userAgent.slice(0,60)})}
       SY.m=m});
     if(ask){SY.busy=false;syMark('ok');return syFirst(ask)}
     const m=SY.m;changed=!syEq(m,local);if(changed){syApply(m)}
@@ -1636,6 +1638,11 @@ async function syncNow(manual){
   }catch(e){syMark(navigator.onLine?'err':'wait',e.code==='too-big'?'Data Too Big For Cloud':(e.code||'Sync Failed').replace(/^\w+\//,'').replace(/-/g,' '))}
   finally{SY.busy=false;if(SY.again){SY.again=false;syLater()}}
 }
+/* compact feed for the Android home-screen widget (stored as field "wg" in the same owner-only doc) */
+function wgFeed(){const lim=addDays(today(),2);const items=S.tasks.filter(x=>vis(x)&&x.status!=='done'&&x.kind!=='out'&&x.kind!=='mb').map(x=>({p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||''})).filter(x=>x.d&&x.d<=lim)
+  .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.p<b.p?-1:1).slice(0,60);const mb=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');
+  return JSON.stringify({items,mb:mb&&mb.due?{d:mb.due,tm:mb.time||'',n:(mb.subs||[]).length}:null})}
+function wgLink(){if(!SY.user)return;syncNow();setTimeout(()=>{localStorage.setItem('tm_wg_linked','1');location.href='intent://link?uid='+encodeURIComponent(SY.user.uid)+'&rt='+encodeURIComponent(SY.user.refreshToken)+'#Intent;scheme=tmhca;package=pk.hca.taskmanager;end'},400)}
 function syFirst({remote}){const n=(remote.tasks||[]).length;
   askYN(`Cloud Already Has Data (${n} Tasks). Use Cloud Data On This Device, Or Merge Both Together?`,()=>{syApply(remote);localStorage.setItem('tm_sy_base',JSON.stringify(remote));render();syncNow(1)},
    {yes:'Use Cloud Data',ic:'☁',cls:'gold',ok:1,noT:'Merge Both',no:()=>{localStorage.setItem('tm_sy_base','{}');syncNow(1)}})}
@@ -1651,7 +1658,7 @@ function vSync(){
    <div class="smhint" style="margin-top:6px">Use The Same Google Account On Every Device</div></div>`;
   return `<div class="setc">${head}<div class="setst ${SY.state==='ok'?'ok':''}"><span id="syStat">${syStatTxt()}</span></div>
    <div class="smhint" style="margin:4px 0 8px">${esc(SY.user.email||'')}</div>
-   <div class="setbtns"><button class="bigb" onclick="syncNow(1)"><i>⟳</i>Sync Now</button><button class="bigb" onclick="signOutSync()"><i>⏏</i>Sign Out</button></div></div>`;
+   <div class="setbtns"><button class="bigb" onclick="syncNow(1)"><i>⟳</i>Sync Now</button><button class="bigb" onclick="signOutSync()"><i>⏏</i>Sign Out</button>${localStorage.getItem('tm_apk')?`<button class="bigb" onclick="wgLink()"><i>📱</i>${localStorage.getItem('tm_wg_linked')?'Re-Link Widget':'Link Home-Screen Widget'}</button>`:''}</div></div>`;
 }
 /* triggers: after every save, on open, on focus, when back online, every 45 s while open */
 const _save=save;save=function(){_save();syLater()};
@@ -1661,8 +1668,8 @@ addEventListener('online',()=>syncNow());addEventListener('offline',()=>SY.user&
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},45000);
 setInterval(()=>{if(SY.pend&&!document.getElementById('modal').classList.contains('on')&&!['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName)){SY.pend=0;render()}},3000);
 /* app shortcuts (long-press app icon): ?go=view or ?a=add */
-(()=>{const q=new URLSearchParams(location.search),g=q.get('go');if(g&&VIEWS.some(v=>v[0]===g))view=g;if(q.get('a')==='add')setTimeout(()=>openQuick(),300);
-  if(g||q.get('a'))history.replaceState(null,'',location.pathname)})();
+(()=>{const q=new URLSearchParams(location.search),g=q.get('go');if(q.get('src')==='apk')localStorage.setItem('tm_apk','1');if(g&&VIEWS.some(v=>v[0]===g))view=g;if(q.get('a')==='add')setTimeout(()=>openQuick(),300);
+  if(g||q.get('a')||q.get('src'))history.replaceState(null,'',location.pathname)})();
 render();checkAlerts();
 </script>
 </body>
