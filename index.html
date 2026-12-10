@@ -545,7 +545,9 @@ th{background:var(--khaki)}
 .setbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bigb{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:12px 4px;border-radius:14px;border:1px solid #d6dac4;background:linear-gradient(180deg,#fff,#f3efe3);font:700 14px 'Saira Semi Condensed',Arial;color:#3d4a2a;cursor:pointer;box-shadow:0 3px 8px -5px rgba(30,38,18,.5)}.bigb i{font-style:normal;font-size:24px}.bigb:active{transform:scale(.96)}
 .setmore summary{list-style:none;cursor:pointer}.setmore summary::-webkit-details-marker{display:none}.setmore .sidehead{margin-bottom:0}.setmore[open] .sidehead{margin-bottom:8px}
-@media (max-width:480px){header{gap:8px;padding:10px 10px}header .hbtn{padding:8px 11px}.bkl{display:none}header h1{font-size:15px}}
+header .sybtn{position:relative;padding:8px 12px}header .sybtn::after{content:'';position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#7cc66a;box-shadow:0 0 0 2px #1e2612}
+header .sybtn.busy::after{background:#e3b341}header .sybtn.wait::after{background:#9aa0a6}header .sybtn.err::after{background:#e5534b}
+@media (max-width:480px){header{gap:5px;padding:10px 8px}header .hbtn,header .sybtn{padding:8px 9px}body.syon header .hdbk{display:none}.bkl{display:none}header h1{font-size:15px}}
 
 .fsec{background:linear-gradient(180deg,#fff,#fbfaf4);border:1px solid #e7e2d1;border-left:5px solid #8a9a5b;border-radius:14px;padding:10px 12px 12px;margin:10px 0;box-shadow:0 3px 10px -7px rgba(30,38,18,.45)}
 .fsh{display:flex;align-items:center;gap:8px;font:800 14px 'Saira Semi Condensed',Arial;letter-spacing:.8px;text-transform:uppercase;color:#3d4a2a;margin-bottom:8px}.fsh i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe07a,#c9a227);font-size:14px;box-shadow:0 2px 5px -2px #8a6d12}
@@ -573,8 +575,9 @@ th{background:var(--khaki)}
   <h1>TASK MANAGER</h1></div>
   <span class="sp"></span>
   <button class="hbtn bkbtn" onclick="openSearch()" title="Search (/)">🔍<span class="hide-m"> Search</span></button>
+  <button class="hbtn sybtn" id="syncBtn" style="display:none" onclick="syncNow(1)" title="Sync Now">☁</button>
   <button class="hbtn bkbtn" onclick="printView()" title="Print This Page">🖨<span class="hide-m"> Print</span></button>
-  <button class="hbtn bkbtn" onclick="exportJSON()" title="Export backup file">💾<span class="bkl"> Backup Now</span></button>
+  <button class="hbtn bkbtn hdbk" onclick="exportJSON()" title="Export backup file">💾<span class="bkl"> Backup Now</span></button>
   <button class="hbtn alertb" id="btnNotif" style="display:none" onclick="askNotif()">🔔<span class="hide-m"> Enable Alerts</span></button>
   <button class="hbtn qadd" onclick="openQuick()" title="Quick Add (press Q)"><span class="plus">＋</span><span>Quick Add</span> <kbd class="hide-m">Q</kbd></button>
 </header>
@@ -596,15 +599,16 @@ th{background:var(--khaki)}
 <div id="ed" class="yn" onclick="if(event.target===this)edAns(false)"><div class="ynbox"><div class="ynic">✏️</div><div id="edMsg" class="qzq">Edit</div><input id="edVal" onkeydown="if(event.key==='Enter')edAns(true)"><div class="ynbtns"><button class="btn" onclick="edAns(false)">Cancel</button><button class="btn gold" onclick="edAns(true)">Save</button></div></div></div>
 <div id="lpc" class="yn" onclick="if(event.target===this)this.classList.remove('on')"><div class="ynbox"><div class="ynic">⚙️</div><div id="lpcMsg" class="qzq"></div><div class="ynbtns"><button class="btn gold" onclick="lpcEdit()">✏️ Edit</button><button class="btn red" onclick="lpcDel()">🗑 Delete</button></div><button class="btn" style="margin-top:10px;width:100%" onclick="document.getElementById('lpc').classList.remove('on')">Cancel</button></div></div>
 <div id="dgp" class="yn" onclick="if(event.target===this)dgClose()"><div class="ynbox dgbox"><div class="ynic">👤</div><div class="qzq">Delegate To</div><div id="dgpBody"></div><div class="ynbtns"><button class="btn" onclick="dgClose()">Cancel</button><button class="btn gold" onclick="dgSave()">✓ Delegate</button></div></div></div>
-<div id="yn" class="yn"><div class="ynbox" id="ynBox"><div class="ynic" id="ynIc">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" onclick="ynAns(false)">No</button><button class="btn red" id="ynYes" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
+<div id="yn" class="yn"><div class="ynbox" id="ynBox"><div class="ynic" id="ynIc">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" id="ynNo" onclick="ynAns(false)">No</button><button class="btn red" id="ynYes" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-10a';
+const APP_VER='2026-12-10b';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
    device (browser localStorage). No server, no cloud.
+   Optional cloud sync (Settings > Cloud Sync) via Google sign-in.
    ========================================================= */
 const KEY='tm_v1';
 const ICO={clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3 2 6M19 3l3 3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -1109,6 +1113,7 @@ function vSettings(){
   const hrs=(key)=>`<select onchange="S.settings.${key}=+this.value;save()">${Array.from({length:24},(_,h)=>`<option value="${h}" ${st[key]===h?'selected':''}>${pad(h)}00</option>`).join('')}</select>`;
   const head=(ic,t)=>`<div class="sidehead"><i>${ic}</i><span>${t}</span></div>`;
   return `${pageHead('gear','Settings')}
+  ${vSync()}
   <div class="setc">${head('🔔','Alerts')}
    <div class="setst ${on?'ok':''}"><span>${on?'✓ Alerts On':'Alerts Off On This Device'}</span>${on?'':(np==='none'?'':'<button class="btn gold sm" onclick="askNotif()">Turn On</button>')}<button class="btn sm" onclick="testAlert()">Test</button></div>
    ${sw('Hourly Reminder','hourly','Digest Of Pending Tasks')}
@@ -1435,10 +1440,10 @@ function pSalahDay(t){const l=S.salah.log[t]||{},m={ok:'Prayed',miss:'Missed',qa
 function printView(){const n=new Date(),v=view;document.getElementById('printArea').innerHTML=`<div class="phead"><b>${PNAME[v]||'Task Manager'}</b><span>Printed ${fmtD(today())} ${pad(n.getHours())}${pad(n.getMinutes())} hrs</span></div>${printHTML(v)}`;window.print()}
 /* ---------- long-press delete with Yes / No ---------- */
 const GRIP='<i class="grip" data-lp="__CODE__" data-lpn="__N__" title="Long-Press To Delete">⠿</i>';
-let ynFn=null,lpT=null,lpXY=null,lpEat=0;
+let ynNoFn=null,ynFn=null,lpT=null,lpXY=null,lpEat=0;
 function fabToggle(on){const m=document.getElementById('fabMenu'),b=document.getElementById('fabBtn');on=on===undefined?!m.classList.contains('on'):on;m.classList.toggle('on',on);b.classList.toggle('on',on)}
-function askYN(msg,fn,o){o=o||{};ynFn=fn;document.getElementById('ynMsg').textContent=msg;document.getElementById('ynIc').textContent=o.ic||'🗑';const y=document.getElementById('ynYes');y.textContent=o.yes||'Yes, Delete';y.className='btn '+(o.cls||'red');document.getElementById('ynBox').classList.toggle('ok',!!o.ok);document.getElementById('yn').classList.add('on')}
-function ynAns(y){document.getElementById('yn').classList.remove('on');const f=ynFn;ynFn=null;if(y&&f)f()}
+function askYN(msg,fn,o){o=o||{};ynFn=fn;ynNoFn=o.no||null;document.getElementById('ynNo').textContent=o.noT||'No';document.getElementById('ynMsg').textContent=msg;document.getElementById('ynIc').textContent=o.ic||'🗑';const y=document.getElementById('ynYes');y.textContent=o.yes||'Yes, Delete';y.className='btn '+(o.cls||'red');document.getElementById('ynBox').classList.toggle('ok',!!o.ok);document.getElementById('yn').classList.add('on')}
+function ynAns(y){document.getElementById('yn').classList.remove('on');const f=ynFn,g=ynNoFn;ynFn=ynNoFn=null;if(y&&f)f();if(!y&&g)g()}
 function lpFire(el){lpT=null;lpEat=Date.now();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
   el.classList.add('lpon');setTimeout(()=>el.classList.remove('lpon'),400);
   const code=el.dataset.lp,n=el.dataset.lpn||'This Entry';
@@ -1549,6 +1554,95 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
 }
 async function applyUpdate(){try{if(swReg)await swReg.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}
+/* ---------- cloud sync (Firebase, Google sign-in). Local store stays primary; works offline. ---------- */
+const FB_CONFIG=null; /* baked in once Sir's Firebase project exists */
+const SY_LOCAL=['fired','doneLog'];      /* device-only keys, never synced */
+const SY={fb:null,auth:null,db:null,user:null,busy:false,again:false,t:null,state:'off',err:'',last:+localStorage.getItem('tm_sy_last')||0};
+const syCfg=()=>FB_CONFIG||(()=>{try{return JSON.parse(localStorage.getItem('tm_fbcfg'))}catch(e){return null}})();
+const syIsObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const syEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const syKey=x=>syIsObj(x)?(x.id!=null?'i:'+x.id:x.at!=null?'a:'+x.at:x.name!=null?'n:'+x.name:'j:'+JSON.stringify(x)):'p:'+JSON.stringify(x);
+/* three-way merge: base = last synced copy; undefined = absent/deleted; real conflict -> this device wins */
+function merge3(b,l,r){
+  if(syEq(l,r))return l;
+  if(syEq(b,l))return r;
+  if(syEq(b,r))return l;
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const bm=new Map((Array.isArray(b)?b:[]).map(x=>[syKey(x),x])),lm=new Map(l.map(x=>[syKey(x),x])),rm=new Map(r.map(x=>[syKey(x),x]));
+    const keys=[...rm.keys()];lm.forEach((_,k)=>{if(!rm.has(k))keys.push(k)});
+    const out=[];for(const k of keys){const v=merge3(bm.get(k),lm.get(k),rm.get(k));if(v!==undefined)out.push(v)}return out}
+  if(syIsObj(l)&&syIsObj(r)){
+    const bo=syIsObj(b)?b:{},out={};
+    for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge3(bo[k],l[k],r[k]);if(v!==undefined)out[k]=v}return out}
+  return l===undefined?r:l;
+}
+const syPart=()=>{const o=JSON.parse(JSON.stringify(S));SY_LOCAL.forEach(k=>delete o[k]);return o};
+const syBase=()=>{try{return JSON.parse(localStorage.getItem('tm_sy_base'))}catch(e){return null}};
+function syApply(m){const keep={};SY_LOCAL.forEach(k=>keep[k]=S[k]);S=Object.assign(defaults(),m,keep);S.settings=Object.assign(defaults().settings,S.settings);syRaw(S)}
+function syRaw(x){try{localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}}
+function syMark(st,err){SY.state=st;SY.err=err||'';document.body.classList.toggle('syon',!!SY.user);const b=document.getElementById('syncBtn');
+  if(b){b.style.display=SY.user?'':'none';b.className='hbtn sybtn '+st;b.title={ok:'Synced',busy:'Syncing…',wait:'Will Sync When Online',err:'Sync Error – Tap To Retry'}[st]||''}
+  const s=document.getElementById('syStat');if(s)s.innerHTML=syStatTxt()}
+function syStatTxt(){const l=SY.last?fmtD(ymd(new Date(SY.last)))+' '+pad(new Date(SY.last).getHours())+pad(new Date(SY.last).getMinutes())+' hrs':'Never';
+  return SY.state==='err'?'⚠ '+esc(SY.err||'Sync Error'):SY.state==='busy'?'⟳ Syncing…':SY.state==='wait'?'⏸ Offline – Will Sync Later':'✓ Synced · '+l}
+async function syLoad(){if(SY.fb)return true;const cfg=syCfg();if(!cfg||window.TM_DEMO)return false;
+  try{const fb=await import('./fb.js');const app=fb.initializeApp(cfg);SY.fb=fb;SY.auth=fb.getAuth(app);SY.db=fb.getFirestore(app);
+    fb.getRedirectResult(SY.auth).catch(()=>{});
+    fb.onAuthStateChanged(SY.auth,u=>{const was=SY.user;SY.user=u||null;localStorage.setItem('tm_sy_on',u?'1':'');syMark(u?'ok':'off');if(view==='settings')render();if(u&&!was)syncNow()});
+    return true}catch(e){syMark('err','Cannot Load Sync (Offline?)');return false}}
+async function signIn(){if(!(await syLoad()))return toast('Sync Not Set Up');const fb=SY.fb,p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await fb.signInWithPopup(SY.auth,p)}catch(e){if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||''))fb.signInWithRedirect(SY.auth,p);else if(!/popup-closed/.test(e.code||''))alertMsg('Sign In Failed: '+(e.code||e.message))}}
+function signOutSync(){askYN('Sign Out Of Cloud Sync On This Device? Your Data Stays On This Device.',async()=>{try{await SY.fb.signOut(SY.auth)}catch(e){}
+  localStorage.removeItem('tm_sy_base');SY.user=null;syMark('off');render();toast('Signed Out')},{yes:'Sign Out'})}
+function syLater(){if(!SY.user)return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,2500)}
+async function syncNow(manual){
+  if(!SY.user)return;if(!navigator.onLine){syMark('wait');return}
+  if(SY.busy){SY.again=true;return}SY.busy=true;syMark('busy');
+  const fb=SY.fb,ref=fb.doc(SY.db,'tm',SY.user.uid);let changed=false,ask=null;
+  try{
+    const local=syPart(),base=syBase();
+    await fb.runTransaction(SY.db,async tx=>{
+      const snap=await tx.get(ref);const remote=snap.exists()?JSON.parse(snap.data().data):null,rev=snap.exists()?snap.data().rev||0:0;
+      let m;
+      if(!remote)m=local;
+      else if(!base){const lt=(local.tasks||[]).length;
+        if(!lt&&!(local.rods||[]).length){m=remote}else{ask={remote,rev};return}}
+      else m=merge3(base,local,remote);
+      if(!remote||!syEq(m,remote)){const txt=JSON.stringify(m);if(txt.length>950000)throw {code:'too-big'};
+        tx.set(ref,{data:txt,rev:rev+1,at:fb.serverTimestamp(),dev:navigator.userAgent.slice(0,60)})}
+      SY.m=m});
+    if(ask){SY.busy=false;syMark('ok');return syFirst(ask)}
+    const m=SY.m;changed=!syEq(m,local);if(changed){syApply(m)}
+    localStorage.setItem('tm_sy_base',JSON.stringify(m));SY.last=Date.now();localStorage.setItem('tm_sy_last',SY.last);syMark('ok');
+    if(changed){const mo=document.getElementById('modal').classList.contains('on'),ty=['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(!mo&&!ty)render();else SY.pend=1}
+    if(manual)toast(changed?'Synced – Updated From Cloud':'Synced')
+  }catch(e){syMark(navigator.onLine?'err':'wait',e.code==='too-big'?'Data Too Big For Cloud':(e.code||'Sync Failed').replace(/^\w+\//,'').replace(/-/g,' '))}
+  finally{SY.busy=false;if(SY.again){SY.again=false;syLater()}}
+}
+function syFirst({remote}){const n=(remote.tasks||[]).length;
+  askYN(`Cloud Already Has Data (${n} Tasks). Use Cloud Data On This Device, Or Merge Both Together?`,()=>{syApply(remote);localStorage.setItem('tm_sy_base',JSON.stringify(remote));render();syncNow(1)},
+   {yes:'Use Cloud Data',ic:'☁',cls:'gold',ok:1,noT:'Merge Both',no:()=>{localStorage.setItem('tm_sy_base','{}');syncNow(1)}})}
+function syCfgSave(){const t=val('fbCfg');try{const m=t.match(/\{[\s\S]*\}/);const o=Function('return '+m[0])();if(!o.apiKey||!o.projectId)throw 0;
+  localStorage.setItem('tm_fbcfg',JSON.stringify(o));toast('Saved');location.reload()}catch(e){alertMsg('That Does Not Look Like A Firebase Config')}}
+function vSync(){
+  const cfg=syCfg(),head=`<div class="sidehead"><i>☁</i><span>Cloud Sync</span></div>`;
+  if(window.TM_DEMO)return `<div class="setc">${head}<div class="setst"><span>Disabled In Demo Preview</span></div></div>`;
+  if(!cfg)return `<div class="setc">${head}<div class="setst"><span>Not Set Up Yet</span></div>
+   <details class="setmore"><summary class="smhint" style="cursor:pointer">Paste Setup Code</summary><textarea id="fbCfg" style="min-height:90px;width:100%" placeholder="const firebaseConfig = { ... }"></textarea><button class="btn gold sm" onclick="syCfgSave()">Save</button></details></div>`;
+  if(!SY.user)return `<div class="setc">${head}<div class="setst"><span>Off – Data On This Device Only</span></div>
+   <div class="setbtns"><button class="bigb" onclick="signIn()"><i><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></i>Sign In With Google</button></div>
+   <div class="smhint" style="margin-top:6px">Use The Same Google Account On Every Device</div></div>`;
+  return `<div class="setc">${head}<div class="setst ${SY.state==='ok'?'ok':''}"><span id="syStat">${syStatTxt()}</span></div>
+   <div class="smhint" style="margin:4px 0 8px">${esc(SY.user.email||'')}</div>
+   <div class="setbtns"><button class="bigb" onclick="syncNow(1)"><i>⟳</i>Sync Now</button><button class="bigb" onclick="signOutSync()"><i>⏏</i>Sign Out</button></div></div>`;
+}
+/* triggers: after every save, on open, on focus, when back online, every 45 s while open */
+const _save=save;save=function(){_save();syLater()};
+if(localStorage.getItem('tm_sy_on')||syCfg())setTimeout(syLoad,localStorage.getItem('tm_sy_on')?0:4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+addEventListener('online',()=>syncNow());addEventListener('offline',()=>SY.user&&syMark('wait'));
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},45000);
+setInterval(()=>{if(SY.pend&&!document.getElementById('modal').classList.contains('on')&&!['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName)){SY.pend=0;render()}},3000);
 render();checkAlerts();
 </script>
 </body>
