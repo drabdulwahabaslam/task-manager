@@ -603,7 +603,7 @@ header .sybtn.busy::after{background:#e3b341}header .sybtn.wait::after{backgroun
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-10b';
+const APP_VER='2026-12-11a';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1555,7 +1555,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 async function applyUpdate(){try{if(swReg)await swReg.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}
 /* ---------- cloud sync (Firebase, Google sign-in). Local store stays primary; works offline. ---------- */
-const FB_CONFIG=null; /* baked in once Sir's Firebase project exists */
+const FB_CONFIG={apiKey:"AIzaSyAiJ9XHSGlk4iUPF8zk46hPL6DgEFpK3X8",authDomain:"task-manager-e6d5e.firebaseapp.com",projectId:"task-manager-e6d5e",storageBucket:"task-manager-e6d5e.firebasestorage.app",messagingSenderId:"566484383880",appId:"1:566484383880:web:df8b5698d54688189a873d"}; /* public web config; Firestore rules protect the data */
 const SY_LOCAL=['fired','doneLog'];      /* device-only keys, never synced */
 const SY={fb:null,auth:null,db:null,user:null,busy:false,again:false,t:null,state:'off',err:'',last:+localStorage.getItem('tm_sy_last')||0};
 const syCfg=()=>FB_CONFIG||(()=>{try{return JSON.parse(localStorage.getItem('tm_fbcfg'))}catch(e){return null}})();
