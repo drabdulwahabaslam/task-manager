@@ -556,6 +556,15 @@ th{background:var(--khaki)}
 .fbar2{position:sticky;bottom:-30px;margin:14px -18px -18px;padding:12px 18px;background:linear-gradient(180deg,rgba(255,253,246,.85),#fffdf6 40%);border-top:1px solid #e7e2d1;border-radius:0 0 14px 14px;z-index:2}
 .fsave{min-width:140px;font-size:16px!important}
 .fsec textarea{min-height:70px;width:100%}
+
+.srbar{display:flex;gap:8px;margin:10px 0}.srbar .btn{flex:1;min-height:40px;font-family:'Saira Semi Condensed',Arial;font-weight:700}
+.srcnt{font:700 11px 'Saira Semi Condensed',Arial;letter-spacing:1px;text-transform:uppercase;color:#8a8f7c;margin:6px 2px}
+.srit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;border-radius:12px;border:1px solid #e7e2d1;background:linear-gradient(180deg,#fff,#fbfaf4);cursor:pointer;box-shadow:0 2px 6px -5px rgba(30,38,18,.5)}
+.srit i{font-style:normal;font-size:18px;width:30px;text-align:center}.srit span{flex:1;min-width:0}.srit b{display:block;font:700 15.5px 'Saira Semi Condensed',Arial;color:#1e2612}.srit small{font:600 12px 'Saira Semi Condensed',Arial;color:#8a8f7c}.srit em{font:700 20px Arial;color:#c9a227;font-style:normal}
+.srit mark{background:#ffe07a;border-radius:3px;padding:0 1px}
+.dupg{border:1px solid #e3d6a8;background:#fffbef;border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.duph{display:flex;justify-content:space-between;align-items:center;font:800 13px 'Saira Semi Condensed',Arial;letter-spacing:.6px;text-transform:uppercase;color:#7a5c00;margin-bottom:6px}.duph b{background:#c9a227;color:#fff;border-radius:9px;padding:2px 8px;letter-spacing:0}
+.dupi{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px dashed #e3d6a8}.dupi:first-of-type{border-top:0}.dupi span{flex:1;min-width:0}.dupi b{display:block;font:700 15px 'Saira Semi Condensed',Arial;color:#1e2612}.dupi small{font:600 12px 'Saira Semi Condensed',Arial;color:#8a8f7c}.dupi div{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -563,6 +572,7 @@ th{background:var(--khaki)}
   <div class="brand"><div class="crest"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#b3261e" stroke="#1e2612" stroke-width="1.2"/></svg></div>
   <h1>TASK MANAGER</h1></div>
   <span class="sp"></span>
+  <button class="hbtn bkbtn" onclick="openSearch()" title="Search (/)">🔍<span class="hide-m"> Search</span></button>
   <button class="hbtn bkbtn" onclick="printView()" title="Print This Page">🖨<span class="hide-m"> Print</span></button>
   <button class="hbtn bkbtn" onclick="exportJSON()" title="Export backup file">💾<span class="bkl"> Backup Now</span></button>
   <button class="hbtn alertb" id="btnNotif" style="display:none" onclick="askNotif()">🔔<span class="hide-m"> Enable Alerts</span></button>
@@ -590,7 +600,7 @@ th{background:var(--khaki)}
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
 
 <script>
-const APP_VER='2026-12-08zk';
+const APP_VER='2026-12-10a';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1353,6 +1363,43 @@ function dgSave(){if(DG.ext){const x=S.tasks.find(y=>y.id===DG.id),due=DG.due,nf
   const v=(document.getElementById('dgNew').value.trim())||DG.to;if(!v){document.getElementById('dgNew').focus();toast('Pick Or Type A Name');return}
   const x=S.tasks.find(y=>y.id===DG.id);if(!x)return dgClose();x.delegTo=v;x.followUp=DG.fu||'';clearFired(x.id);save();const id=DG.id;dgClose();render();viewTask(id);toast('Delegated To '+v)}
 
+
+/* ---------- global search + duplicate finder ---------- */
+const STOP=new Set(['the','of','to','for','and','a','an','in','on','at','by','with','re','ref','wrt']);
+const normT=x=>String(x||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
+function simT(a,b){const A=normT(a),B=normT(b);if(!A.length||!B.length)return 0;const sa=new Set(A),sb=new Set(B);let n=0;sa.forEach(w=>{if(sb.has(w))n++});const j=n/(sa.size+sb.size-n);
+  const ja=A.join(' '),jb=B.join(' ');if(ja===jb)return 1;if(Math.min(ja.length,jb.length)>=6&&(ja.includes(jb)||jb.includes(ja)))return Math.max(j,.8);return j}
+function openSearch(){openModal(`<div class="qa-head"><span class="plus">🔍</span><div><h2 style="margin:0">Search</h2></div></div>
+  <input id="srq" class="qa-big" placeholder="Type To Search Tasks, Points, RODs…" oninput="srDraw()" autocomplete="off">
+  <div class="srbar"><button class="btn gold" onclick="dupDraw()">🧬 Find Duplicates</button><button class="btn" onclick="closeModal()">Close</button></div>
+  <div id="srRes"></div>`);setTimeout(()=>{const i=document.getElementById('srq');if(i)i.focus()},50)}
+function srItems(){const L=[],t=today();
+  S.tasks.forEach(x=>{if(x.kind==='mb'){(x.subs||[]).forEach(p=>L.push({ic:'📋',ty:'MB Point',tx:p.text,meta:x.due?'MB '+fmtD(x.due):'Next MB',go:"go('mb')"}));return}
+    const r=rodOf(x);L.push({ic:x.status==='done'?'✅':x.kind==='out'?'📤':'📌',ty:x.kind==='out'?'Assigned':'Task',tx:x.title,ex:[x.by,x.delegTo,x.notes,(x.subs||[]).map(y=>y.text).join(' '),r&&r.name].join(' '),
+      meta:[x.kind==='out'?(x.delegTo?'To '+x.delegTo:''):x.by,x.delegTo&&x.kind!=='out'?'👤 '+x.delegTo:'',dueOf(x)?fmtD(dueOf(x)):'',x.status==='done'?'Done':isOverdue(x)?'Overdue':''].filter(Boolean).join(' · '),go:`closeModal();viewTask('${x.id}')`})});
+  S.rods.forEach(r=>L.push({ic:'🎯',ty:'ROD',tx:r.name,meta:fmtD(r.date),go:"closeModal();go('rod')"}));
+  S.habits.forEach(h=>L.push({ic:'🔥',ty:'Habit',tx:h.name,meta:'Habit',go:"closeModal();go('habits')"}));
+  S.checklist.items.forEach(i=>L.push({ic:'☑',ty:'Checklist',tx:i.text,meta:'Daily Checklist',go:"closeModal();go('checklist')"}));
+  const ids=new Set(S.tasks.map(x=>x.id));S.history.forEach(h=>{if(h.id&&ids.has(h.id))return;L.push({ic:'✅',ty:'Completed',tx:h.title,ex:h.by,meta:[h.by,fmtD(ymd(new Date(h.at)))].filter(Boolean).join(' · '),go:"closeModal();sumPeriod='week';sumSec='done';go('summary')"})});
+  return L}
+function srDraw(){const q=(document.getElementById('srq').value||'').trim().toLowerCase(),R=document.getElementById('srRes');if(!q){R.innerHTML='';return}
+  const ws=q.split(/\s+/),hl=x=>{let h=esc(x);ws.forEach(w=>{if(w.length>1)h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
+  const res=srItems().filter(i=>{const hay=(i.tx+' '+(i.ex||'')+' '+i.meta).toLowerCase();return ws.every(w=>hay.includes(w))}).sort((a,b)=>(b.tx.toLowerCase().includes(q)?1:0)-(a.tx.toLowerCase().includes(q)?1:0));
+  R.innerHTML=res.length?`<div class="srcnt">${res.length} Found</div>`+res.slice(0,60).map(i=>`<button class="srit" onclick="${i.go}"><i>${i.ic}</i><span><b>${hl(i.tx)}</b><small>${i.ty}${i.meta?' · '+esc(i.meta):''}</small></span><em>›</em></button>`).join(''):'<div class="nil">Nil Found</div>'}
+function dupGroups(){const open=S.tasks.filter(x=>x.status!=='done'&&x.kind!=='mb'),G=[],used=new Set();
+  open.forEach((a,i)=>{if(used.has(a.id))return;const g=[a];let best=0;open.slice(i+1).forEach(b=>{if(used.has(b.id))return;const v=simT(a.title,b.title);if(v>=.6){g.push(b);used.add(b.id);best=Math.max(best,v)}});if(g.length>1){used.add(a.id);G.push({ty:'task',items:g,pct:Math.round(best*100)})}});
+  const simple=(arr,key,ty)=>{const m={};arr.forEach(x=>{const k=normT(x[key]).join(' ');(m[k]=m[k]||[]).push(x)});Object.values(m).filter(g=>g.length>1).forEach(g=>G.push({ty,items:g,pct:100}))};
+  simple(S.checklist.items,'text','cl');simple(S.habits,'name','hb');return G}
+function dupDraw(){const G=dupGroups(),R=document.getElementById('srRes');const q=document.getElementById('srq');if(q)q.value='';
+  R.innerHTML=`<div class="srcnt">${G.length?G.length+' Possible Duplicate Group'+(G.length>1?'s':''):''}</div>`+(G.map((g,gi)=>`<div class="dupg"><div class="duph"><span>${g.ty==='task'?'Similar Tasks':g.ty==='cl'?'Checklist Items':'Habits'}</span><b>${g.pct}% Match</b></div>
+   ${g.items.map(x=>g.ty==='task'?`<div class="dupi"><span><b>${esc(x.title)}</b><small>${[x.by,dueOf(x)?fmtD(dueOf(x)):'No Date',(x.subs||[]).length?(x.subs.length+' Sub-Tasks'):'',x.delegTo?'👤 '+esc(x.delegTo):''].filter(Boolean).join(' · ')}</small></span><div><button class="btn sm gold" onclick="dupKeep(${gi},'${x.id}')">Keep & Merge</button><button class="btn sm red" onclick="dupDel('task','${x.id}')">Delete</button></div></div>`
+     :`<div class="dupi"><span><b>${esc(x.text||x.name)}</b></span><div><button class="btn sm red" onclick="dupDel('${g.ty}','${x.id}')">Delete</button></div></div>`).join('')}</div>`).join('')||'<div class="nil"><i>✓</i>Nil Duplicates Found</div>')}
+function dupKeep(gi,id){const g=dupGroups()[gi];if(!g)return;const keep=S.tasks.find(x=>x.id===id),others=g.items.filter(x=>x.id!==id);
+  askYN('Keep "'+keep.title+'" And Merge '+others.length+' Other'+(others.length>1?'s':'')+' Into It?',()=>{others.forEach(o=>{const have=new Set((keep.subs||[]).map(s=>s.text.toLowerCase()));keep.subs=(keep.subs||[]).concat((o.subs||[]).filter(s=>!have.has(s.text.toLowerCase())).map(s=>Object.assign({},s,{id:uid()})));
+    if(o.notes&&!(keep.notes||'').includes(o.notes))keep.notes=(keep.notes?keep.notes+'\n':'')+o.notes;if(!keep.delegTo&&o.delegTo){keep.delegTo=o.delegTo;keep.followUp=keep.followUp||o.followUp}if(!keep.by&&o.by)keep.by=o.by;
+    S.tasks=S.tasks.filter(x=>x.id!==o.id)});save();render();openSearch();dupDraw();toast('Merged')},{yes:'Yes, Merge',cls:'gold',ic:'🧬',ok:1})}
+function dupDel(ty,id){const it=ty==='task'?S.tasks.find(x=>x.id===id):ty==='cl'?S.checklist.items.find(x=>x.id===id):S.habits.find(x=>x.id===id);if(!it)return;
+  askYN('Delete "'+(it.title||it.text||it.name)+'"?',()=>{if(ty==='task')S.tasks=S.tasks.filter(x=>x.id!==id);else if(ty==='cl')S.checklist.items=S.checklist.items.filter(x=>x.id!==id);else S.habits=S.habits.filter(x=>x.id!==id);save();render();openSearch();dupDraw();toast('Deleted')})}
 /* ---------- compact print (every page) ---------- */
 const PNAME={today:'Today',mb:'Morning Brief',tasks:'All Tasks',mine:'Assigned By Me',rod:'ROD',suspense:'Suspense Register',deleg:'Delegation Tracker',salah:'Salah Tracker',habits:'Habits',summary:'Summary',settings:'Taskers',checklist:'Daily Checklist'};
 function pTbl(title,cols,rows,cls){if(!rows.length)return title?`<div class="pnil"><b>${title}</b> – Nil</div>`:'';
@@ -1419,6 +1466,7 @@ function alertMsg(m){toast(m)}
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();const typing=['input','textarea','select'].includes(tag);
   if(e.key==='Escape')closeModal();
+  if(!typing&&e.key==='/'&&!document.getElementById('modal').classList.contains('on')){e.preventDefault();openSearch()}
   if(e.key==='Enter'&&e.ctrlKey&&document.getElementById('f_title'))saveTask();
   if(!typing&&!document.getElementById('modal').classList.contains('on')&&(e.key==='q'||e.key==='Q'||(e.altKey&&(e.key==='n'||e.key==='N')))){e.preventDefault();openQuick()}
 });
