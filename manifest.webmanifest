@@ -1,2 +1,95 @@
-{"name":"Task Manager – HCA","short_name":"Tasks","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f6f3ea","theme_color":"#3d4a2a",
- "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+ "name": "Task Manager – HCA",
+ "short_name": "Tasks",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6f3ea",
+ "theme_color": "#3d4a2a",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Quick Add",
+   "short_name": "Quick Add",
+   "url": "./index.html?a=add",
+   "icons": [
+    {
+     "src": "icons/sc-add.png",
+     "sizes": "96x96"
+    }
+   ]
+  },
+  {
+   "name": "Today",
+   "url": "./index.html?go=today",
+   "icons": [
+    {
+     "src": "icons/sc-today.png",
+     "sizes": "96x96"
+    }
+   ]
+  },
+  {
+   "name": "Morning Brief",
+   "short_name": "MB",
+   "url": "./index.html?go=mb",
+   "icons": [
+    {
+     "src": "icons/sc-mb.png",
+     "sizes": "96x96"
+    }
+   ]
+  },
+  {
+   "name": "Salah Tracker",
+   "short_name": "Salah",
+   "url": "./index.html?go=salah",
+   "icons": [
+    {
+     "src": "icons/sc-salah.png",
+     "sizes": "96x96"
+    }
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "name": "Task Manager – Today",
+   "short_name": "Today",
+   "description": "Due today and overdue tasks at a glance",
+   "tag": "today",
+   "ms_ac_template": "widget/today.json",
+   "template": "tm-today",
+   "data": "widget/data.json",
+   "type": "application/json",
+   "screenshots": [
+    {
+     "src": "widget/shot.png",
+     "sizes": "600x400",
+     "label": "Today widget"
+    }
+   ],
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ],
+   "auth": false,
+   "update": 900
+  }
+ ]
+}

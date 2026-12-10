@@ -1,0 +1,14 @@
+{"type":"AdaptiveCard","$schema":"http://adaptivecards.io/schemas/adaptive-card.json","version":"1.5",
+ "body":[
+  {"type":"ColumnSet","columns":[
+    {"type":"Column","width":"stretch","items":[{"type":"TextBlock","text":"${date}","weight":"Bolder","size":"Medium"},{"type":"TextBlock","text":"${upd}","isSubtle":true,"size":"Small","spacing":"None"}]},
+    {"type":"Column","width":"auto","items":[{"type":"TextBlock","text":"${due} Due","weight":"Bolder","color":"Accent","horizontalAlignment":"Right"},{"type":"TextBlock","text":"${od} Overdue","weight":"Bolder","color":"Attention","horizontalAlignment":"Right","spacing":"None"}]}]},
+  {"type":"Container","separator":true,"spacing":"Medium","items":[
+    {"type":"ColumnSet","$data":"${items}","spacing":"Small","columns":[
+      {"type":"Column","width":"auto","items":[{"type":"TextBlock","text":"${pri}","weight":"Bolder","size":"Small","color":"${col}"}]},
+      {"type":"Column","width":"stretch","items":[{"type":"TextBlock","text":"${title}","size":"Small","maxLines":1,"wrap":false}]},
+      {"type":"Column","width":"auto","items":[{"type":"TextBlock","text":"${when}","size":"Small","isSubtle":true}]}]},
+    {"type":"TextBlock","text":"${none}","isVisible":"${hasNone}","color":"Good","weight":"Bolder"}]},
+  {"type":"TextBlock","text":"${mb}","size":"Small","isSubtle":true,"separator":true,"wrap":true}
+ ],
+ "actions":[{"type":"Action.Execute","title":"Open App","verb":"open"},{"type":"Action.Execute","title":"+ Quick Add","verb":"add"}]}
