@@ -8,7 +8,9 @@ android {
         targetSdk 34
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        resValue 'string', 'start_url', 'https://drabdulwahabaslam.github.io/task-manager/index.html?src=apk&av=' + (System.getenv('GITHUB_RUN_NUMBER') ?: '1')
     }
+    buildFeatures { buildConfig true }
     signingConfigs {
         release {
             storeFile file(System.getenv('KS_FILE') ?: 'none.jks')

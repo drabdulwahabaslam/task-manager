@@ -601,9 +601,10 @@ header .sybtn.busy::after{background:#e3b341}header .sybtn.wait::after{backgroun
 <div id="dgp" class="yn" onclick="if(event.target===this)dgClose()"><div class="ynbox dgbox"><div class="ynic">👤</div><div class="qzq">Delegate To</div><div id="dgpBody"></div><div class="ynbtns"><button class="btn" onclick="dgClose()">Cancel</button><button class="btn gold" onclick="dgSave()">✓ Delegate</button></div></div></div>
 <div id="yn" class="yn"><div class="ynbox" id="ynBox"><div class="ynic" id="ynIc">🗑</div><div id="ynMsg"></div><div class="ynbtns"><button class="btn" id="ynNo" onclick="ynAns(false)">No</button><button class="btn red" id="ynYes" onclick="ynAns(true)">Yes, Delete</button></div></div></div>
 <button id="updbar" class="updbar" onclick="applyUpdate()"><b>⟳</b> Update Available – Tap To Update</button>
+<a id="apkbar" class="updbar" style="text-decoration:none;top:124px" href="https://github.com/drabdulwahabaslam/drabdulwahabaslam.github.io/releases/download/apk/TaskManager.apk" onclick="this.style.display='none'"><b>📲</b> New Phone App Version – Tap To Install</a>
 
 <script>
-const APP_VER='2026-12-11c';
+const APP_VER='2026-12-11d';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -1626,8 +1627,10 @@ async function syncNow(manual){
       else if(!base){const lt=(local.tasks||[]).length;
         if(!lt&&!(local.rods||[]).length){m=remote}else{ask={remote,rev};return}}
       else m=merge3(base,local,remote);
-      const wg=wgFeed(),rwg=snap.exists()?snap.data().wg:null;
-      if(!remote||!syEq(m,remote)||rwg!==wg){const txt=JSON.stringify(m);if(txt.length>950000)throw {code:'too-big'};
+      const ops=snap.exists()?Object.entries(snap.data()).filter(([k])=>k.startsWith('op_')).map(([k,v])=>{try{return JSON.parse(v)}catch(e){return null}}).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0)):[];
+      const keep=S;let wg;try{S=Object.assign(defaults(),JSON.parse(JSON.stringify(m)));SY_LOCAL.forEach(k=>S[k]=keep[k]);ops.forEach(o=>{try{wgApply(o)}catch(e){console.error(e)}});wg=wgFeed();if(ops.length)m=syPart()}finally{S=keep}
+      const rwg=snap.exists()?snap.data().wg:null;
+      if(!remote||!syEq(m,remote)||rwg!==wg||ops.length){const txt=JSON.stringify(m);if(txt.length>950000)throw {code:'too-big'};
         tx.set(ref,{data:txt,rev:(!remote||!syEq(m,remote))?rev+1:rev,wg,at:fb.serverTimestamp(),dev:navigator.userAgent.slice(0,60)})}
       SY.m=m});
     if(ask){SY.busy=false;syMark('ok');return syFirst(ask)}
@@ -1638,10 +1641,26 @@ async function syncNow(manual){
   }catch(e){syMark(navigator.onLine?'err':'wait',e.code==='too-big'?'Data Too Big For Cloud':(e.code||'Sync Failed').replace(/^\w+\//,'').replace(/-/g,' '))}
   finally{SY.busy=false;if(SY.again){SY.again=false;syLater()}}
 }
+/* entries/ticks made on the Android widget arrive as op_* fields; the device that commits the sync applies them once */
+function wgApply(o){const d=o.d||today();
+  if(o.t==='done'){const t=S.tasks.find(x=>x.id===o.id);if(t&&t.status!=='done')completeCore(t,o.at||Date.now())}
+  else if(o.t==='cl'){const a=S.checklist.log[d]=S.checklist.log[d]||[];const i=a.indexOf(o.id);if(o.on&&i<0)a.push(o.id);if(!o.on&&i>=0)a.splice(i,1)}
+  else if(o.t==='hb'){const l=S.habitLog[d]=S.habitLog[d]||{};if(o.on)l[o.id]=true;else delete l[o.id]}
+  else if(o.t==='mbt'){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'),x=m&&(m.subs||[]).find(y=>y.id===o.id);if(x)x.done=!!o.on}
+  else if(o.t==='add'){const x=(o.x||'').trim();if(!x)return;
+    if(o.k==='task'){if(S.tasks.some(t=>t.id===o.id))return;S.tasks.push({id:o.id,title:x,by:o.by||'',pri:o.pri||((S.taskers.find(k=>k.name===o.by)||{}).pri)||'P3',cat:'Admin',ref:'',due:o.due||'',time:o.time||'',rec:{type:'none',dow:[],dom:''},alerts:(S.settings.defAlerts||[]).slice(),subs:[],notes:'',delegTo:'',followUp:'',fuTime:'',rodId:'',rodOffset:0,status:'open',created:o.at||Date.now(),kind:''})}
+    else if(o.k==='mb'){const m=getMB();m.subs=m.subs||[];if(!m.subs.some(y=>y.id===o.id))m.subs.push({id:o.id,text:x,done:false})}
+    else if(o.k==='cl'){if(!S.checklist.items.some(y=>y.id===o.id))S.checklist.items.push({id:o.id,text:x})}
+    else if(o.k==='hb'){if(!S.habits.some(y=>y.id===o.id))S.habits.push({id:o.id,name:x})}}}
 /* compact feed for the Android home-screen widget (stored as field "wg" in the same owner-only doc) */
-function wgFeed(){const lim=addDays(today(),2);const items=S.tasks.filter(x=>vis(x)&&x.status!=='done'&&x.kind!=='out'&&x.kind!=='mb').map(x=>({p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||''})).filter(x=>x.d&&x.d<=lim)
+function wgFeed(){const t0=today(),lim=addDays(t0,2);const open=S.tasks.filter(x=>vis(x)&&x.status!=='done'&&x.kind!=='out'&&x.kind!=='mb');
+  const tasks=open.map(x=>({id:x.id,p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||'',by:x.by||''})).sort((a,b)=>((a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:a.p<b.p?-1:a.p>b.p?1:0)).slice(0,250);
+  const mbT=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'),cll=S.checklist.log[t0]||[],hbl=S.habitLog[t0]||{};
+  const v2={day:t0,tasks,pts:mbT?(mbT.subs||[]).map(y=>({id:y.id,x:y.text,on:!!y.done})):[],cl:S.checklist.items.map(y=>({id:y.id,x:y.text,on:cll.includes(y.id)})),
+    hb:S.habits.map(y=>({id:y.id,x:y.name,on:!!hbl[y.id]})),tk:S.taskers.map(k=>({n:k.name,p:k.pri}))};
+  const items=S.tasks.filter(x=>vis(x)&&x.status!=='done'&&x.kind!=='out'&&x.kind!=='mb').map(x=>({p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||''})).filter(x=>x.d&&x.d<=lim)
   .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.p<b.p?-1:1).slice(0,60);const mb=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done');
-  return JSON.stringify({items,mb:mb&&mb.due?{d:mb.due,tm:mb.time||'',n:(mb.subs||[]).length}:null})}
+  return JSON.stringify(Object.assign(v2,{items,mb:mb&&mb.due?{d:mb.due,tm:mb.time||'',n:(mb.subs||[]).length}:null}))}
 function wgLink(){if(!SY.user)return;syncNow();setTimeout(()=>{localStorage.setItem('tm_wg_linked','1');location.href='intent://link?uid='+encodeURIComponent(SY.user.uid)+'&rt='+encodeURIComponent(SY.user.refreshToken)+'#Intent;scheme=tmhca;package=pk.hca.taskmanager;end'},400)}
 function syFirst({remote}){const n=(remote.tasks||[]).length;
   askYN(`Cloud Already Has Data (${n} Tasks). Use Cloud Data On This Device, Or Merge Both Together?`,()=>{syApply(remote);localStorage.setItem('tm_sy_base',JSON.stringify(remote));render();syncNow(1)},
@@ -1666,10 +1685,16 @@ if(localStorage.getItem('tm_sy_on')||syCfg())setTimeout(syLoad,localStorage.getI
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 addEventListener('online',()=>syncNow());addEventListener('offline',()=>SY.user&&syMark('wait'));
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},45000);
+setInterval(()=>{if(document.visibilityState!=='visible')syncNow()},5*60000); /* picks up widget entries even while the app sits in the background */
 setInterval(()=>{if(SY.pend&&!document.getElementById('modal').classList.contains('on')&&!['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName)){SY.pend=0;render()}},3000);
+/* Android app: tell Sir when a newer APK (widget / native parts) is published */
+function apkChk(){if(!localStorage.getItem('tm_apk')||!navigator.onLine)return;
+  fetch('https://api.github.com/repos/drabdulwahabaslam/drabdulwahabaslam.github.io/releases/tags/apk',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=(j.body||'').match(/build (\d+)/);
+    if(m&&+m[1]>(+localStorage.getItem('tm_av')||0))document.getElementById('apkbar').style.display='flex'}).catch(()=>{})}
+setTimeout(apkChk,5000);setInterval(apkChk,6*3600e3);
 /* app shortcuts (long-press app icon): ?go=view or ?a=add */
-(()=>{const q=new URLSearchParams(location.search),g=q.get('go');if(q.get('src')==='apk')localStorage.setItem('tm_apk','1');if(g&&VIEWS.some(v=>v[0]===g))view=g;if(q.get('a')==='add')setTimeout(()=>openQuick(),300);
-  if(g||q.get('a')||q.get('src'))history.replaceState(null,'',location.pathname)})();
+(()=>{const q=new URLSearchParams(location.search),g=q.get('go');if(q.get('src')==='apk')localStorage.setItem('tm_apk','1');if(g&&(VIEWS.some(v=>v[0]===g)||g==='checklist'))view=g;if(q.get('av'))localStorage.setItem('tm_av',q.get('av'));const tk=q.get('task');if(tk)setTimeout(()=>{if(S.tasks.some(x=>x.id===tk))viewTask(tk)},350);if(q.get('a')==='add')setTimeout(()=>openQuick(),300);
+  if(g||q.get('a')||q.get('src')||tk)history.replaceState(null,'',location.pathname)})();
 render();checkAlerts();
 </script>
 </body>
