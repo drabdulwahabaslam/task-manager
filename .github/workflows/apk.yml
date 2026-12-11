@@ -16,13 +16,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: Signing key
-        env: { KS_B64: '${{ secrets.KS_B64 }}' }
+        env:
+          KS_B64: "${{ secrets.KS_B64 || vars.KS_B64 }}"
+          S1: "${{ secrets.KS_B64 != '' }}"
+          S2: "${{ secrets.KS_PASS != '' }}"
+          V1: "${{ vars.KS_B64 != '' }}"
+          V2: "${{ vars.KS_PASS != '' }}"
         run: |
+          echo "secret KS_B64=$S1 secret KS_PASS=$S2 var KS_B64=$V1 var KS_PASS=$V2"
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > $RUNNER_TEMP/tm.jks; echo "KS_FILE=$RUNNER_TEMP/tm.jks" >> $GITHUB_ENV
           else keytool -genkeypair -keystore $RUNNER_TEMP/tm.jks -alias tm -keyalg RSA -keysize 2048 -validity 10000 -storepass testtest -keypass testtest -dname "CN=Test Build"
             echo "KS_FILE=$RUNNER_TEMP/tm.jks" >> $GITHUB_ENV; echo "KS_PASS=testtest" >> $GITHUB_ENV; echo "TEST_KEY=1" >> $GITHUB_ENV; fi
       - name: Build
-        env: { KS_PASS_SECRET: '${{ secrets.KS_PASS }}' }
+        env: { KS_PASS_SECRET: "${{ secrets.KS_PASS || vars.KS_PASS }}" }
         run: |
           [ -n "$KS_PASS_SECRET" ] && export KS_PASS="$KS_PASS_SECRET"
           gradle -p android assembleRelease --no-daemon
