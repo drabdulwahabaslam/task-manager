@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 
 /** "▾" on the widget: choose which list it shows. */
 public class ListPickActivity extends Activity {
-    static final String[] ICONS = {"📅", "⚠️", "📋", "🎖", "☑️", "🔥"};
+    static final String[] ICONS = {"⭐", "📅", "⚠️", "📋", "🎖", "☑️", "🔥"};
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

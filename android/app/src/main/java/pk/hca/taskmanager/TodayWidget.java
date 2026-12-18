@@ -104,8 +104,8 @@ public class TodayWidget extends AppWidgetProvider {
             return v;
         }
         v.setTextViewText(R.id.counts, Data.counts(c, list));
-        boolean tasks = list.equals("today") || list.equals("overdue") || list.equals("open");
-        v.setTextViewText(R.id.empty, list.equals("overdue") ? "✓ Nil Overdue" : list.equals("today") ? "✓ Nil Due Today" : tasks ? "✓ Nil Open Tasks" : "Nil Entries – Tap ＋ To Add");
+        boolean tasks = Data.isTaskList(list);
+        v.setTextViewText(R.id.empty, list.equals("star") ? "Tap ☆ On Any Task To Star It" : list.equals("overdue") ? "✓ Nil Overdue" : list.equals("today") ? "✓ Nil Due Today" : tasks ? "✓ Nil Open Tasks" : "Nil Entries – Tap ＋ To Add");
         v.setTextColor(R.id.empty, 0xFF9CD38A);
         long at = Data.p(c).getLong("at", 0);
         String err = Data.p(c).getString("err", null);

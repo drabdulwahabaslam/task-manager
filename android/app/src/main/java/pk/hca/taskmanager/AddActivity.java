@@ -28,6 +28,8 @@ import java.util.Locale;
 public class AddActivity extends Activity {
     FrameLayout host;
     String by = "Self", pri = "P3", due = "", time = "";
+    boolean star = false;
+    final List<String> subs = new ArrayList<>();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -84,6 +86,42 @@ public class AddActivity extends Activity {
         LinearLayout p = Ui.panel(this);
         p.addView(Ui.title(this, "New Task"));
         EditText e = input("What Needs To Be Done?"); p.addView(e);
+        subs.clear(); star = false;
+
+        // Sub-Tasks: hidden until the button is pressed
+        final LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setVisibility(View.GONE);
+        final LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
+        final TextView sbtn = Ui.chip(this, "Sub-Tasks  ▾");
+        ((LinearLayout.LayoutParams) sbtn.getLayoutParams()).topMargin = Ui.dp(this, 10);
+        final Runnable[] drawSubs = new Runnable[1];
+        drawSubs[0] = () -> {
+            list.removeAllViews();
+            for (int k = 0; k < subs.size(); k++) {
+                final int idx = k;
+                TextView row = new TextView(this); row.setText("○   " + subs.get(k)); row.setTextColor(Ui.CREAM); row.setTextSize(15);
+                int pd = Ui.dp(this, 11); row.setPadding(pd, pd, pd, pd); row.setBackground(Ui.bg(0xFF1B2213, 12, 0x44E8C85A, this));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = Ui.dp(this, 6); row.setLayoutParams(lp);
+                row.setOnLongClickListener(v -> { subs.remove(idx); drawSubs[0].run(); Toast.makeText(this, "Sub-Task Removed", Toast.LENGTH_SHORT).show(); return true; });
+                list.addView(row);
+            }
+            if (!subs.isEmpty()) { TextView h = new TextView(this); h.setText("Hold A Sub-Task To Remove"); h.setTextColor(0xFF8E957C); h.setTextSize(12); h.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 6)); list.addView(h); }
+            boolean open = box.getVisibility() == View.VISIBLE;
+            sbtn.setText("Sub-Tasks" + (subs.isEmpty() ? "" : " (" + subs.size() + ")") + (open ? "  ▴" : "  ▾"));
+            Ui.sel(this, sbtn, open || !subs.isEmpty());
+        };
+        final EditText sIn = input("Add Sub-Task"); sIn.setMinHeight(Ui.dp(this, 48)); sIn.setTextSize(16);
+        sIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        TextView sAdd = Ui.chip(this, "＋ Add"); Ui.sel(this, sAdd, true);
+        Runnable addSub = () -> { String t = sIn.getText().toString().trim(); if (t.isEmpty()) return; subs.add(t); sIn.setText(""); drawSubs[0].run(); };
+        sAdd.setOnClickListener(v -> addSub.run());
+        sIn.setOnEditorActionListener((tv, a, ev) -> { addSub.run(); return true; });
+        LinearLayout addRow = new LinearLayout(this); addRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        sIn.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f)); addRow.addView(sIn);
+        ((LinearLayout.LayoutParams) sAdd.getLayoutParams()).leftMargin = Ui.dp(this, 8); addRow.addView(sAdd);
+        box.addView(list); box.addView(addRow);
+        sbtn.setOnClickListener(v -> { box.setVisibility(box.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); drawSubs[0].run(); if (box.getVisibility() == View.VISIBLE) sIn.requestFocus(); });
+        LinearLayout sRow = new LinearLayout(this); sRow.addView(sbtn); p.addView(sRow); p.addView(box);
+        drawSubs[0].run();
 
         JSONArray tk = Data.feed(this).optJSONArray("tk");
         List<String> names = new ArrayList<>(); List<String> pris = new ArrayList<>();
@@ -142,8 +180,17 @@ public class AddActivity extends Activity {
         }, 9, 0, true).show());
         p.addView(tc);
 
+        TextView stc = Ui.chip(this, "☆  Star This Task");
+        ((LinearLayout.LayoutParams) stc.getLayoutParams()).topMargin = Ui.dp(this, 14);
+        stc.setOnClickListener(v -> { star = !star; stc.setText(star ? "★  Starred" : "☆  Star This Task"); Ui.sel(this, stc, star); });
+        p.addView(stc);
+
         p.addView(Ui.gold(this, "Save Task", v -> {
-            try { save("task", e.getText().toString(), new JSONObject().put("by", by).put("pri", pri).put("due", due).put("time", time)); }
+            try {
+                String pendingSub = sIn.getText().toString().trim(); if (!pendingSub.isEmpty()) subs.add(pendingSub);
+                JSONArray sa = new JSONArray(); for (String x : subs) sa.put(x);
+                save("task", e.getText().toString(), new JSONObject().put("by", by).put("pri", pri).put("due", due).put("time", time).put("star", star).put("subs", sa));
+            }
             catch (Exception ignored) { }
         }));
         p.addView(back());

@@ -30,17 +30,20 @@ final class Data {
     static final String WEB = "https://drabdulwahabaslam.github.io/task-manager/index.html";
     static final String API_KEY = "AIzaSyAiJ9XHSGlk4iUPF8zk46hPL6DgEFpK3X8";
     static final String PROJECT = "task-manager-e6d5e";
-    static final String[] LISTS = {"today", "overdue", "open", "mb", "cl", "hb"};
-    static final String[] NAMES = {"Today Tasks", "Overdue Tasks", "All Open Tasks", "MB Points", "Daily Checklist", "Habits"};
+    static final String[] LISTS = {"star", "today", "overdue", "open", "mb", "cl", "hb"};
+    static final String[] NAMES = {"Starred Tasks", "Today Tasks", "Overdue Tasks", "All Open Tasks", "MB Points", "Daily Checklist", "Habits"};
 
     static final class Row {
-        String type, id, title, meta, sk = ""; int metaColor = 0xFFC9CDB8; boolean on, overdue;
+        String type, id, title, meta, sk = "", pri = "", when = "", by = "", parent = ""; int metaColor = 0xFFC9CDB8; boolean on, overdue, star, expanded, pend;
+        int subDone, subTotal; List<Row> subRows;
     }
 
     static SharedPreferences p(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     static boolean linked(Context c) { return p(c).getString("rt", null) != null; }
     static String listOf(Context c, int wid) { return p(c).getString("list_" + wid, "today"); }
-    static String nameOf(String key) { for (int i = 0; i < LISTS.length; i++) if (LISTS[i].equals(key)) return NAMES[i]; return NAMES[0]; }
+    static String nameOf(String key) { for (int i = 0; i < LISTS.length; i++) if (LISTS[i].equals(key)) return NAMES[i]; return NAMES[1]; }
+    static boolean isTaskList(String l) { return l.equals("star") || l.equals("today") || l.equals("overdue") || l.equals("open"); }
+    static boolean expanded(Context c, String id) { return p(c).getBoolean("exp_" + id, false); }
     static String today() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
     static String url(String q) { return WEB + "?src=apk&av=" + BuildConfig.VERSION_CODE + (q == null ? "" : "&" + q); }
     static String newId() { return Long.toString(System.currentTimeMillis(), 36) + Long.toString((long) (Math.random() * 1e8), 36); }
@@ -62,7 +65,7 @@ final class Data {
             // a newer toggle on the same entry replaces the older one
             Iterator<String> it = pd.keys(); List<String> drop = new ArrayList<>();
             while (it.hasNext()) { String k = it.next(); JSONObject o = pd.getJSONObject(k);
-                if (!o.optBoolean("sent") && !"add".equals(o.optString("t")) && o.optString("t").equals(op.optString("t")) && o.optString("id").equals(op.optString("id"))) drop.add(k); }
+                if (!o.optBoolean("sent") && !"add".equals(o.optString("t")) && o.optString("t").equals(op.optString("t")) && o.optString("id").equals(op.optString("id")) && o.optString("sid").equals(op.optString("sid"))) drop.add(k); }
             for (String k : drop) pd.remove(k);
             pd.put(id, op);
             savePend(c, pd);
@@ -139,17 +142,23 @@ final class Data {
         String t0 = today(), hhmm = new SimpleDateFormat("HHmm", Locale.US).format(new Date());
         boolean sameDay = t0.equals(w.optString("day"));
         try {
-            if (list.equals("today") || list.equals("overdue") || list.equals("open")) {
+            if (isTaskList(list)) {
                 List<JSONObject> tasks = new ArrayList<>();
                 JSONArray a = w.optJSONArray("tasks");
                 for (int i = 0; a != null && i < a.length(); i++) tasks.add(a.getJSONObject(i));
                 Iterator<String> it = pd.keys();
                 List<String> doneIds = new ArrayList<>();
-                while (it.hasNext()) { JSONObject o = pd.getJSONObject(it.next());
+                java.util.Map<String, Boolean> starOp = new java.util.HashMap<>(), subOp = new java.util.HashMap<>();
+                List<JSONObject> allOps = new ArrayList<>(); while (it.hasNext()) allOps.add(pd.getJSONObject(it.next()));
+                Collections.sort(allOps, (x, y) -> Long.compare(x.optLong("at"), y.optLong("at")));
+                for (JSONObject o : allOps) {
                     if ("done".equals(o.optString("t"))) doneIds.add(o.optString("id"));
+                    if ("star".equals(o.optString("t"))) starOp.put(o.optString("id"), o.optBoolean("on"));
+                    if ("sub".equals(o.optString("t"))) subOp.put(o.optString("id") + "|" + o.optString("sid"), o.optBoolean("on"));
                     if ("add".equals(o.optString("t")) && "task".equals(o.optString("k")) && !hasId(a, o.optString("id")))
                         tasks.add(new JSONObject().put("id", o.optString("id")).put("t", o.optString("x")).put("p", o.optString("pri", "P3"))
-                                .put("d", o.optString("due")).put("tm", o.optString("time").replace(":", "")).put("by", o.optString("by")).put("pend", true)); }
+                                .put("d", o.optString("due")).put("tm", o.optString("time").replace(":", "")).put("by", o.optString("by")).put("pend", true)
+                                .put("s", o.optBoolean("star") ? 1 : 0).put("sb", pendSubs(o))); }
                 List<Row> od = new ArrayList<>(), dt = new ArrayList<>(), rest = new ArrayList<>();
                 for (JSONObject x : tasks) {
                     if (doneIds.contains(x.optString("id"))) continue;
@@ -159,14 +168,30 @@ final class Data {
                     Row r = new Row(); r.type = "task"; r.id = x.optString("id"); r.title = x.optString("t"); r.overdue = isOd;
                     String pri = x.optString("p", "P3"), by = x.optString("by", "");
                     String when = isOd ? (d.equals(t0) ? "Late Today" : "Overdue · " + fmtD(d)) : isToday ? (tm.isEmpty() ? "Today" : tm + " Hrs") : d.isEmpty() ? "No Date" : fmtD(d) + (tm.isEmpty() ? "" : " " + tm + " Hrs");
-                    r.meta = pri + "  ·  " + when + (by.isEmpty() || by.equals("Self") ? "" : "  ·  " + by) + (x.optBoolean("pend") ? "  ·  ⏳" : "");
-                    r.metaColor = isOd ? 0xFFFF8A80 : pri.equals("P1") ? 0xFFFFAB91 : pri.equals("P2") ? 0xFFFFD27A : pri.equals("P3") ? 0xFF9FC9F0 : 0xFFC9CDB8;
+                    r.pri = pri; r.when = when; r.by = by.equals("Self") ? "" : by; r.pend = x.optBoolean("pend");
+                    r.star = starOp.containsKey(r.id) ? starOp.get(r.id) : x.optInt("s", 0) == 1;
+                    JSONArray sb = x.optJSONArray("sb"); List<Row> subs = new ArrayList<>();
+                    for (int k = 0; sb != null && k < sb.length(); k++) {
+                        JSONObject y = sb.getJSONObject(k); Row s2 = new Row(); s2.type = "sub"; s2.parent = r.id; s2.id = y.optString("id"); s2.title = y.optString("x");
+                        String key = r.id + "|" + s2.id; s2.on = subOp.containsKey(key) ? subOp.get(key) : y.optBoolean("on");
+                        subs.add(s2); r.subTotal++; if (s2.on) r.subDone++;
+                    }
+                    r.expanded = r.subTotal > 0 && expanded(c, r.id);
+                    r.subRows = subs;
+                    r.meta = pri + "  ·  " + when;
+                    r.metaColor = isOd ? 0xFFFF8A80 : 0xFFD5D9C4;
                     (isOd ? od : isToday ? dt : rest).add(tagSort(r, pri, d, tm));
                 }
                 Collections.sort(od, Data::cmp); Collections.sort(dt, Data::cmp); Collections.sort(rest, Data::cmp);
-                if (list.equals("today")) out.addAll(dt);
-                else if (list.equals("overdue")) out.addAll(od);
-                else { out.addAll(od); out.addAll(dt); out.addAll(rest); }
+                List<Row> pick = new ArrayList<>();
+                if (list.equals("today")) pick.addAll(dt);
+                else if (list.equals("overdue")) pick.addAll(od);
+                else { pick.addAll(od); pick.addAll(dt); pick.addAll(rest); }
+                for (Row r : pick) {
+                    if (list.equals("star") && !r.star) continue;
+                    out.add(r);
+                    if (r.expanded && r.subRows != null) out.addAll(r.subRows);
+                }
             } else {
                 String key = list.equals("mb") ? "pts" : list;
                 String tog = list.equals("mb") ? "mbt" : list;
@@ -195,6 +220,14 @@ final class Data {
     static Row tagSort(Row r, String pri, String d, String tm) { r.sk = pri + "|" + (d.isEmpty() ? "9999" : d) + "|" + (tm.isEmpty() ? "9999" : tm); return r; }
     static int cmp(Row a, Row b) { return a.sk.compareTo(b.sk); }
 
+    static JSONArray pendSubs(JSONObject o) {
+        JSONArray a = new JSONArray(), src = o.optJSONArray("subs");
+        for (int i = 0; src != null && i < src.length(); i++) {
+            try { a.put(new JSONObject().put("id", o.optString("id") + "s" + i).put("x", src.optString(i)).put("on", false)); } catch (Exception ignored) { }
+        }
+        return a;
+    }
+
     static boolean hasId(JSONArray a, String id) {
         for (int i = 0; a != null && i < a.length(); i++) if (id.equals(a.optJSONObject(i).optString("id"))) return true;
         return false;
@@ -205,11 +238,13 @@ final class Data {
         catch (Exception e) { return ymd; }
     }
 
+    static int taskCount(List<Row> r) { int n = 0; for (Row x : r) if ("task".equals(x.type)) n++; return n; }
+
     static String counts(Context c, String list) {
         List<Row> r = rows(c, list);
-        if (list.equals("today") || list.equals("overdue") || list.equals("open")) {
-            int od = rows(c, "overdue").size(), dt = rows(c, "today").size();
-            return list.equals("open") ? r.size() + " Open  ·  " + od + " Overdue" : dt + " Due Today  ·  " + od + " Overdue";
+        if (isTaskList(list)) {
+            int od = taskCount(rows(c, "overdue")), dt = taskCount(rows(c, "today")), n = taskCount(r);
+            return list.equals("open") ? n + " Open  ·  " + od + " Overdue" : list.equals("star") ? n + " Starred" : dt + " Due Today  ·  " + od + " Overdue";
         }
         int on = 0; for (Row x : r) if (x.on) on++;
         return on + " / " + r.size() + " Done";

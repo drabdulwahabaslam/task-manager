@@ -269,6 +269,7 @@ th{background:var(--khaki)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 10px}
 .modal.on{display:flex}
 .modal .box{background:#fff;border-radius:10px;max-width:640px;width:100%;padding:16px 18px}
+.tstar{color:#b08a1f;font-size:17px;margin-right:6px;cursor:pointer;opacity:.55}.tstar.on{opacity:1;color:#c9a43a}
 .updbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:74px;z-index:70;align-items:center;gap:8px;padding:10px 18px;border-radius:24px;border:2px solid #8a6d10;background:linear-gradient(180deg,#ffe07a,#e0b52c);color:#1e2612;font:700 15px 'Saira Semi Condensed',Arial;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--olive);color:#fff;padding:10px 14px;border-radius:8px;z-index:60;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
 .banner{background:#fff4d6;border:1px solid #e3c46a;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:10px}
@@ -604,7 +605,7 @@ header .sybtn.busy::after{background:#e3b341}header .sybtn.wait::after{backgroun
 <a id="apkbar" class="updbar" style="text-decoration:none;top:124px" href="https://github.com/drabdulwahabaslam/drabdulwahabaslam.github.io/releases/download/apk/TaskManager.apk" onclick="this.style.display='none'"><b>📲</b> New Phone App Version – Tap To Install</a>
 
 <script>
-const APP_VER='2026-12-11d';
+const APP_VER='2026-12-18a';
 'use strict';
 /* =========================================================
    Task Manager – offline-first PWA. All data stays on this
@@ -744,7 +745,7 @@ function taskHTML(t){
   return `<div class="task ${priOf(t)} ${done?'done':''} ${od?'overdue':''}" data-lp="delTaskNow('${t.id}')" data-lpo="openTask('${t.id}')" data-lpn="${esc(t.title)}">
    <button class="chk" title="Mark Done" onclick="${done?`reopenTask('${t.id}')`:`completeTask('${t.id}')`}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
    <div class="body" onclick="viewTask('${t.id}')">
-     <div class="tt">${esc(t.title)}</div>
+     <div class="tt">${done?'':`<span class="tstar ${t.star?'on':''}" title="Star" onclick="event.stopPropagation();togStar('${t.id}')">${t.star?'★':'☆'}</span>`}${esc(t.title)}</div>
      <div class="meta">
        <span class="mp ${priOf(t)}"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>${priOf(t)}</span>
        ${t.by&&t.kind!=='out'&&t.kind!=='mb'?`<span class="mc by"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>${esc(t.by)}</span>`:''}
@@ -757,6 +758,7 @@ function taskHTML(t){
    </div>
    ${dtile(t,od)}</div>`;
 }
+function togStar(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;if(t.star)delete t.star;else t.star=true;save();render();toast(t.star?'★ Starred':'Star Removed')}
 function viewTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const od=isOverdue(t),r=rodOf(t),dt=dueText(t),subs=t.subs||[],sd=subs.filter(x=>x.done).length,done=t.status==='done';
   const row=(k,v)=>v?`<div class="vrow"><span>${k}</span><b>${v}</b></div>`:'';
@@ -1646,15 +1648,17 @@ function wgApply(o){const d=o.d||today();
   if(o.t==='done'){const t=S.tasks.find(x=>x.id===o.id);if(t&&t.status!=='done')completeCore(t,o.at||Date.now())}
   else if(o.t==='cl'){const a=S.checklist.log[d]=S.checklist.log[d]||[];const i=a.indexOf(o.id);if(o.on&&i<0)a.push(o.id);if(!o.on&&i>=0)a.splice(i,1)}
   else if(o.t==='hb'){const l=S.habitLog[d]=S.habitLog[d]||{};if(o.on)l[o.id]=true;else delete l[o.id]}
+  else if(o.t==='star'){const t=S.tasks.find(x=>x.id===o.id);if(t){if(o.on)t.star=true;else delete t.star}}
+  else if(o.t==='sub'){const t=S.tasks.find(x=>x.id===o.id),x=t&&(t.subs||[]).find(y=>y.id===o.sid);if(x)x.done=!!o.on}
   else if(o.t==='mbt'){const m=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'),x=m&&(m.subs||[]).find(y=>y.id===o.id);if(x)x.done=!!o.on}
   else if(o.t==='add'){const x=(o.x||'').trim();if(!x)return;
-    if(o.k==='task'){if(S.tasks.some(t=>t.id===o.id))return;S.tasks.push({id:o.id,title:x,by:o.by||'',pri:o.pri||((S.taskers.find(k=>k.name===o.by)||{}).pri)||'P3',cat:'Admin',ref:'',due:o.due||'',time:o.time||'',rec:{type:'none',dow:[],dom:''},alerts:(S.settings.defAlerts||[]).slice(),subs:[],notes:'',delegTo:'',followUp:'',fuTime:'',rodId:'',rodOffset:0,status:'open',created:o.at||Date.now(),kind:''})}
+    if(o.k==='task'){if(S.tasks.some(t=>t.id===o.id))return;S.tasks.push({id:o.id,title:x,by:o.by||'',pri:o.pri||((S.taskers.find(k=>k.name===o.by)||{}).pri)||'P3',cat:'Admin',ref:'',due:o.due||'',time:o.time||'',rec:{type:'none',dow:[],dom:''},alerts:(S.settings.defAlerts||[]).slice(),subs:(o.subs||[]).filter(Boolean).map((y,i)=>({id:o.id+'s'+i,text:String(y),done:false})),notes:'',delegTo:'',followUp:'',fuTime:'',rodId:'',rodOffset:0,status:'open',created:o.at||Date.now(),kind:'',...(o.star?{star:true}:{})})}
     else if(o.k==='mb'){const m=getMB();m.subs=m.subs||[];if(!m.subs.some(y=>y.id===o.id))m.subs.push({id:o.id,text:x,done:false})}
     else if(o.k==='cl'){if(!S.checklist.items.some(y=>y.id===o.id))S.checklist.items.push({id:o.id,text:x})}
     else if(o.k==='hb'){if(!S.habits.some(y=>y.id===o.id))S.habits.push({id:o.id,name:x})}}}
 /* compact feed for the Android home-screen widget (stored as field "wg" in the same owner-only doc) */
 function wgFeed(){const t0=today(),lim=addDays(t0,2);const open=S.tasks.filter(x=>vis(x)&&x.status!=='done'&&x.kind!=='out'&&x.kind!=='mb');
-  const tasks=open.map(x=>({id:x.id,p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||'',by:x.by||''})).sort((a,b)=>((a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:a.p<b.p?-1:a.p>b.p?1:0)).slice(0,250);
+  const tasks=open.map(x=>({id:x.id,p:priOf(x),t:x.title,d:dueOf(x),tm:x.time||'',by:x.by||'',...(x.star?{s:1}:{}),...((x.subs||[]).length?{sb:x.subs.map(y=>({id:y.id,x:y.text,on:!!y.done}))}:{})})).sort((a,b)=>((a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:a.p<b.p?-1:a.p>b.p?1:0)).slice(0,250);
   const mbT=S.tasks.find(x=>x.kind==='mb'&&x.status!=='done'),cll=S.checklist.log[t0]||[],hbl=S.habitLog[t0]||{};
   const v2={day:t0,tasks,pts:mbT?(mbT.subs||[]).map(y=>({id:y.id,x:y.text,on:!!y.done})):[],cl:S.checklist.items.map(y=>({id:y.id,x:y.text,on:cll.includes(y.id)})),
     hb:S.habits.map(y=>({id:y.id,x:y.name,on:!!hbl[y.id]})),tk:S.taskers.map(k=>({n:k.name,p:k.pri}))};
