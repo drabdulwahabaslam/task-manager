@@ -56,7 +56,7 @@ public class WidgetService extends RemoteViewsService {
                 v.setTextViewText(R.id.rm, r.when + (r.pend ? "  · Syncing" : ""));
                 v.setTextColor(R.id.rm, r.overdue ? 0xFFFF8A80 : 0xFFD5D9C4);
                 boolean hasBy = r.by != null && !r.by.isEmpty();
-                boolean sameLine = hasBy && (r.when.length() + r.by.length()) <= 20;
+                boolean sameLine = hasBy && (r.when.length() + r.by.length() + (r.subTotal > 0 ? 7 : 0)) <= 22;
                 v.setViewVisibility(R.id.by1, sameLine ? View.VISIBLE : View.GONE);
                 v.setViewVisibility(R.id.by2, hasBy && !sameLine ? View.VISIBLE : View.GONE);
                 if (hasBy) { v.setTextViewText(R.id.by1, r.by); v.setTextViewText(R.id.by2, r.by); }
